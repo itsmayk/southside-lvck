@@ -97,18 +97,8 @@
   :root { --sel-contact: rgba(10, 10, 10, 0.18); }
   :root[data-theme="dark"] { --sel-contact: rgba(0, 0, 0, 0.5); }
 
-  .shop-selector { margin-top: clamp(40px, 8vh, 88px); }
-  /* where scroll drives the pinned hero, pull the rack up into the empty stretch
-     the wordmark leaves behind (it has faded by ~32vh but the stage holds to
-     125vh), so the garments rise in right after it instead of after a screen of
-     nothing. Lives here so document order beats the base margin above. */
-  @supports (animation-timeline: view()) {
-    .shop-selector { position: relative; z-index: 1; margin-top: -89vh; }
-    /* mobile hero-stage is compressed to 120vh (see shop.css), so the pull-up is
-       smaller too — this lands the garment centred right as the wordmark clears,
-       instead of leaving a screen of empty space above it */
-    @media (max-width: 560px) { .shop-selector { margin-top: -72vh; } }
-  }
+  /* product-first: no hero intro above, so the rack sits near the top */
+  .shop-selector { position: relative; z-index: 1; margin-top: clamp(24px, 5vh, 56px); }
   /* the stage holds the rotating rack; the readout + dots flow BELOW it (the
      rail is absolute, so keeping them out of the stage avoids overlap) */
   .sel-stage {
@@ -415,21 +405,8 @@
   </div>
 </div>
 
-<!-- the stage is the scroll distance the hero stays pinned for; the pin is what
-     actually holds still while the wordmark comes at you -->
-<section class="hero-stage">
-  <div class="hero-pin">
-    <div class="hero">
-      <div class="eyebrow" data-i18n="shop.eyebrow">Lanzamiento</div>
-      <h1 class="chrome">South Side</h1>
-      <p data-i18n="shop.intro">Dos piezas. Producción corta. Cuando se agota una talla, no vuelve.</p>
-      <!-- inside the slide rather than after it: left between the stage and the
-           grid it was a lone badge floating in the gap while the hero left -->
-      <div class="test-notice"><span data-i18n="test.notice">Modo prueba · ningún pago es real todavía</span></div>
-      <div class="scroll-cue" aria-hidden="true"><i></i></div>
-    </div>
-  </div>
-</section>
+<!-- product-first: hero intro removed — the garment rack is the first thing seen -->
+
 
 <main class="shop-selector" id="shop-selector" aria-roledescription="carrusel de prendas">
   <!-- placeholder shown until shop-config.json loads; removed by build() -->
@@ -737,21 +714,10 @@
   // over the "South Side" text. Toggling (not a one-shot) is what makes the FX
   // repeat up and down; the 0.8s slot transition animates each direction.
   function reveal() {
-    var shown = false;
-    // The garments fade in just as the wordmark clears and the pinned hero lets
-    // go. That release depth is (hero-stage − 100vh): desktop 125vh → ~0.25h,
-    // mobile 112vh → ~0.12h. The thresholds track those so the rack reveals right
-    // as the intro clears — no blank gap, no overlap over the "South Side" text.
-    var narrow = window.innerWidth <= 560;
-    var ENTER = narrow ? 0.14 : 0.24;
-    var LEAVE = narrow ? 0.09 : 0.18;
-    function check() {
-      var y = window.scrollY, h = window.innerHeight;
-      if (!shown && y > h * ENTER) { shown = true; section.classList.add("in"); ctaFirstVisitHint(); }
-      else if (shown && y < h * LEAVE) { shown = false; section.classList.remove("in"); }
-    }
-    window.addEventListener("scroll", check, { passive: true });
-    check();
+    // product-first: there is no pinned hero to scroll past, so the rack is
+    // revealed immediately on load instead of being gated by scroll depth.
+    section.classList.add("in");
+    ctaFirstVisitHint();
   }
 
   /* One-shot "this flame is a button" nudge for the selector's "Ver" CTA, the
