@@ -1242,17 +1242,27 @@
     var lang = LVCK.getLang() || "es";
     // COP-based: the set price is the two COP prices; money() shows it exact for
     // Colombia and converted for other currencies.
-    var o = LVCK.sellCop(activeCop(product)) + LVCK.sellCop(activeCop(partner)), pct = setPct();
-    var d = Math.round(pct / 100 * o);
-    if (d > 0) {
+    var base = activeCop(product) + activeCop(partner);
+    if (LVCK.holidayPct() > 0) {
+      // Christmas promo: base struck → per-line −30% total + badge (matches cart/checkout)
+      var now = LVCK.sellCop(activeCop(product)) + LVCK.sellCop(activeCop(partner));
       line.innerHTML =
-        '<span class="set-price-orig"></span><span class="set-price-now"></span><span class="set-price-save"></span>';
-      line.querySelector(".set-price-orig").textContent = LVCK.money(o, lang);
-      line.querySelector(".set-price-now").textContent = LVCK.money(o - d, lang);
-      line.querySelector(".set-price-save").textContent = LVCK.t("set.save", lang) + " " + LVCK.money(d, lang);
+        '<span class="set-price-orig"></span><span class="set-price-now"></span>' +
+        '<span class="off-badge">-' + LVCK.holidayPct() + '%</span>';
+      line.querySelector(".set-price-orig").textContent = LVCK.money(base, lang);
+      line.querySelector(".set-price-now").textContent = LVCK.money(now, lang);
     } else {
-      line.innerHTML = '<span class="set-price-now"></span>';
-      line.querySelector(".set-price-now").textContent = LVCK.money(o, lang);
+      var d = Math.round(setPct() / 100 * base);
+      if (d > 0) {
+        line.innerHTML =
+          '<span class="set-price-orig"></span><span class="set-price-now"></span><span class="set-price-save"></span>';
+        line.querySelector(".set-price-orig").textContent = LVCK.money(base, lang);
+        line.querySelector(".set-price-now").textContent = LVCK.money(base - d, lang);
+        line.querySelector(".set-price-save").textContent = LVCK.t("set.save", lang) + " " + LVCK.money(d, lang);
+      } else {
+        line.innerHTML = '<span class="set-price-now"></span>';
+        line.querySelector(".set-price-now").textContent = LVCK.money(base, lang);
+      }
     }
   }
 

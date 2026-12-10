@@ -1796,9 +1796,13 @@
     var m = def.members || [];
     var pa = cartProduct(m[0]), pb = cartProduct(m[1]);
     if (!pa || !pb) return null;
-    var pct = setDiscountPct();
-    var o = cartActiveCop(pa) + cartActiveCop(pb), dc = Math.round(pct / 100 * o);
-    return { original: money(o, lang), discounted: money(o - dc, lang), save: money(dc, lang), hasDiscount: dc > 0 };
+    var base = cartBaseCop(pa) + cartBaseCop(pb);
+    var now = cartActiveCop(pa) + cartActiveCop(pb); // per-line holiday price (base when no promo)
+    if (holidayPct() > 0) {
+      return { original: money(base, lang), discounted: money(now, lang), save: money(base - now, lang), hasDiscount: true, holiday: true };
+    }
+    var dc = Math.round(setDiscountPct() / 100 * now);
+    return { original: money(now, lang), discounted: money(now - dc, lang), save: money(dc, lang), hasDiscount: dc > 0, holiday: false };
   }
 
   // Reusable "add the set" glass sheet (used by shop.html's coverflow "+ Set"):
@@ -1843,7 +1847,12 @@
     function renderPrice() {
       var ss = setPriceStrings(def, getLang() || "es");
       if (!ss) { priceLine.textContent = ""; return; }
-      if (ss.hasDiscount) {
+      if (ss.holiday) {
+        priceLine.innerHTML =
+          '<span class="set-price-orig">' + ss.original + '</span>' +
+          '<span class="set-price-now">' + ss.discounted + '</span>' +
+          '<span class="off-badge">-' + holidayPct() + '%</span>';
+      } else if (ss.hasDiscount) {
         priceLine.innerHTML =
           '<span class="set-price-orig">' + ss.original + '</span>' +
           '<span class="set-price-now">' + ss.discounted + '</span>' +
