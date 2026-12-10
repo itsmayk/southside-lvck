@@ -83,9 +83,9 @@ img { display: block; max-width: 100%; }
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--topbar);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .site-head {
@@ -96,28 +96,14 @@ img { display: block; max-width: 100%; }
   align-items: center;
   gap: 16px;
   padding: 16px clamp(16px, 4vw, 48px);
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: none;
   transition: padding 0.3s var(--ease);
 }
 
-/* ---- collapsible header ----
-   Default bar is slim: only the menu lines (left) + language (right). The logo
-   and the countdown strip reveal at the top of the page and on scroll-UP, and
-   tuck away on scroll-DOWN (JS toggles .topbar.compact), so the bar barely costs
-   any vertical space while browsing the rack. */
-.countdown-bar {
-  overflow: hidden;
-  max-height: 80px;
-  transition: max-height 0.4s var(--ease), opacity 0.35s var(--ease),
-              padding-top 0.4s var(--ease), padding-bottom 0.4s var(--ease);
-}
-.topbar.compact .site-head { padding-top: 9px; padding-bottom: 9px; }
-.topbar.compact .countdown-bar {
-  max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; border-bottom: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-head, .site-head .mark, .countdown-bar { transition: none; }
-}
+/* ---- hidden bar ----
+   The whole bar is hidden: no glass, no border, no countdown strip — only the
+   three controls (menu / logo / language) float over the page. */
+.topbar .countdown-bar { display: none; }
 
 .site-head .mark {
   grid-column: 2;
@@ -134,18 +120,18 @@ img { display: block; max-width: 100%; }
    immune to the logo's invert filter (that only hits .mark img). */
 .site-head .mark .xmas-hat {
   position: absolute;
-  top: -11px;
-  left: -10px;
-  width: 25px;
-  height: 19px;
-  transform: rotate(-18deg);
+  top: -13px;
+  left: -4px;
+  width: 32px;
+  height: 24px;
+  transform: rotate(-20deg);
   transform-origin: bottom right;
   pointer-events: none;
   z-index: 2;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
 }
 @media (max-width: 560px) {
-  .site-head .mark .xmas-hat { top: -9px; left: -8px; width: 21px; height: 16px; }
+  .site-head .mark .xmas-hat { top: -11px; left: -3px; width: 27px; height: 20px; }
 }
 
 /* logo-w.png is white on transparent — invert it rather than ship a second
@@ -1288,30 +1274,24 @@ h1.display {
 /* ---- liquid-glass topbar (opt-in via .topbar.glass; used on About + Gallery) ----
    floats over the page grain: rounded, heavily blurred and translucent so the
    background texture reads straight through it and the whole bar feels liquid. */
+/* bar hidden: no glass pane, no border, no blur — just the floating controls.
+   overflow visible so the Santa hat can poke above the logo without being clipped. */
 .topbar.glass {
   top: clamp(8px, 1.4vh, 15px);
   margin: 0 clamp(10px, 2.5vw, 24px);
-  border-radius: clamp(16px, 2.2vw, 28px);
-  background: rgba(245, 245, 240, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(26px) saturate(1.1);
-  -webkit-backdrop-filter: blur(26px) saturate(1.1);
-  /* mostly just blur — almost no tint, so it reads as clear glass over the page */
-  box-shadow:
-    0 4px 18px -18px rgba(10, 10, 10, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  overflow: hidden;                 /* clip contents to the rounded glass */
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  overflow: visible;
 }
 :root[data-theme="dark"] .topbar.glass {
-  background: rgba(35, 35, 32, 0.12);
-  border-color: rgba(255, 255, 255, 0.045);
-  box-shadow:
-    0 4px 18px -18px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
-/* soften the internal rules so the bar reads as one pane of glass */
-.topbar.glass .site-head { border-bottom: 1px solid rgba(10, 10, 10, 0.06); }
-:root[data-theme="dark"] .topbar.glass .site-head { border-bottom-color: rgba(255, 255, 255, 0.07); }
+.topbar.glass .site-head { border-bottom: none; }
 .topbar.glass .countdown-bar { border-bottom: none; }
 
 /* ---- hamburger button (replaces the left-hand word nav on every page) ---- */
