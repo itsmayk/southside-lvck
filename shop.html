@@ -141,8 +141,11 @@
      void above it. Shorten the stage to cut that void, and bump the scale back up
      a touch so the piece keeps the same (reduced) size — just less dead space. */
   @media (min-width: 861px) {
-    .sel-stage { height: min(56vh, 476px); }
-    .sel-slot { transform: scale(0.84); }
+    .sel-stage { height: min(60vh, 500px); }
+    .sel-slot { transform: scale(0.96); }
+    /* text a touch smaller on desktop so the (bigger) garment leads */
+    .sel-readout .name { font-size: 20px; }
+    .sel-readout .price { font-size: 14px; }
   }
   .shop-selector.in .sel-slot { opacity: 1; translate: 0 0; }
 
