@@ -416,12 +416,12 @@ h1.display {
      wordmark grows into the viewport instead of sliding out the top of it.
      Both only exist where the animation does — without it a tall empty stage
      would just be 80vh of nothing to scroll past. */
-  .hero-stage { height: 160vh; }
+  .hero-stage { height: 125vh; }
   /* Phones are TALL, so the desktop-length pinned zoom left a big empty stretch
      after the wordmark faded before the garment rose in. Compress the whole intro
      on mobile — shorter pinned stage + a shorter zoom range (below) + a smaller
      pull-up (in shop.html) — so the garment arrives right as the letters clear. */
-  @media (max-width: 560px) { .hero-stage { height: 120vh; } }
+  @media (max-width: 560px) { .hero-stage { height: 112vh; } }
 
   .hero-pin {
     position: sticky;
@@ -436,14 +436,14 @@ h1.display {
     animation: chromeFloat 3.4s var(--ease-loop) infinite,
                chromeApproach linear both;
     animation-timeline: auto, scroll(root block);
-    /* Runs until the pin lets go, not until 60vh. The stage gives 60vh of
-       pinned scroll but starts one topbar down the page, so an approach that
-       ended at 60vh left the wordmark gone while the hero was still holding
-       the screen — a blank slide you had to scroll past. */
-    animation-range: normal, 0 72vh;
+    /* Runs until the pin lets go. The shortened stage gives ~25vh of pinned
+       scroll; the wordmark approach is compressed to match so it has passed
+       through (opacity 0 by ~78% of the range) right as the pin releases and
+       the garments rise in — snappy hook, no blank slide to scroll past. */
+    animation-range: normal, 0 32vh;
   }
   /* mobile: shorter zoom range to match the compressed hero-stage above */
-  @media (max-width: 560px) { .chrome { animation-range: normal, 0 42vh; } }
+  @media (max-width: 560px) { .chrome { animation-range: normal, 0 24vh; } }
 
   /* It comes the whole way at you and you pass through it — but the opacity is
      GONE by ~78% (≈0.56h), well before the selector reveals, so the huge faded
@@ -464,11 +464,18 @@ h1.display {
   .scroll-cue {
     animation: heroStepBack linear both;
     animation-timeline: scroll(root block);
-    animation-range: 0 26vh;
+    animation-range: 0 20vh;
   }
 
   /* the cue is the first thing to go — it has done its job by then */
-  .scroll-cue { animation-range: 0 16vh; }
+  .scroll-cue { animation-range: 0 14vh; }
+
+  /* the shorter mobile stage reveals the rack earlier (ENTER ~0.14h), so the
+     intro copy must clear sooner too or it lingers over the rising garments */
+  @media (max-width: 560px) {
+    .hero .eyebrow, .hero p, .test-notice { animation-range: 0 12vh; }
+    .scroll-cue { animation-range: 0 9vh; }
+  }
 
   @keyframes heroStepBack {
     from { opacity: 1; }

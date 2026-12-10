@@ -12,9 +12,9 @@
 const BASE = "https://southside-lvck.vercel.app";
 
 const OG = {
-  es: { title: "SouthSide — LVCK", desc: "LVCK vuelve con SouthSide — el drop que marca nuestro nuevo capítulo. 15 NOV 2026.", locale: "es_CO" },
-  en: { title: "SouthSide — LVCK", desc: "LVCK returns with SouthSide — the drop that marks our new chapter. 15 NOV 2026.", locale: "en_US" },
-  pt: { title: "SouthSide — LVCK", desc: "A LVCK volta com SouthSide — o drop que marca nosso novo capítulo. 15 NOV 2026.", locale: "pt_BR" }
+  es: { title: "SouthSide — LVCK", desc: "LVCK vuelve con SouthSide — el drop que marca nuestro nuevo capítulo. 11 DIC 2026.", locale: "es_CO" },
+  en: { title: "SouthSide — LVCK", desc: "LVCK returns with SouthSide — the drop that marks our new chapter. 11 DEC 2026.", locale: "en_US" },
+  pt: { title: "SouthSide — LVCK", desc: "A LVCK volta com SouthSide — o drop que marca nosso novo capítulo. 11 DEZ 2026.", locale: "pt_BR" }
 };
 const DEST = { home: "/", shop: "/shop.html" };
 

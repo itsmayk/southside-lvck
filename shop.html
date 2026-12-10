@@ -4,17 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Shop — SouthSide x LVCK</title>
-<meta name="description" content="SouthSide by LVCK — piezas de producción corta. Cae el 15 NOV 2026." />
+<meta name="description" content="SouthSide by LVCK — piezas de producción corta. Cae el 11 DIC 2026." />
 <!-- Open Graph / share preview — same lockup as the landing -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="SouthSide — LVCK">
-<meta property="og:description" content="LVCK returns with SouthSide — the drop that marks our new chapter. 15 NOV 2026.">
+<meta property="og:description" content="LVCK returns with SouthSide — the drop that marks our new chapter. 11 DEC 2026.">
 <meta property="og:image" content="https://southside-lvck.vercel.app/og-image.png?v=2">
 <meta property="og:url" content="https://southside-lvck.vercel.app/shop.html">
 <link rel="canonical" href="https://southside-lvck.vercel.app/shop.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SouthSide — LVCK">
-<meta name="twitter:description" content="LVCK returns with SouthSide — the drop that marks our new chapter. 15 NOV 2026.">
+<meta name="twitter:description" content="LVCK returns with SouthSide — the drop that marks our new chapter. 11 DEC 2026.">
 <meta name="twitter:image" content="https://southside-lvck.vercel.app/og-image.png?v=2">
 <link rel="icon" type="image/png" href="favicon.png?v=9">
 <link rel="apple-touch-icon" href="favicon.png?v=9">
@@ -99,8 +99,8 @@
 
   .shop-selector { margin-top: clamp(40px, 8vh, 88px); }
   /* where scroll drives the pinned hero, pull the rack up into the empty stretch
-     the wordmark leaves behind (it has faded by 72vh but the stage holds to
-     160vh), so the garments rise in right after it instead of after a screen of
+     the wordmark leaves behind (it has faded by ~32vh but the stage holds to
+     125vh), so the garments rise in right after it instead of after a screen of
      nothing. Lives here so document order beats the base margin above. */
   @supports (animation-timeline: view()) {
     .shop-selector { position: relative; z-index: 1; margin-top: -89vh; }
@@ -173,9 +173,9 @@
   }
   .sel-obj img {
     height: 100%; width: auto; max-width: 100%; object-fit: contain;
-    /* soft edge feather — fakes a cutout until the real transparent PNGs land */
-    -webkit-mask: radial-gradient(120% 92% at 50% 42%, #000 62%, transparent 100%);
-            mask: radial-gradient(120% 92% at 50% 42%, #000 62%, transparent 100%);
+    /* real transparent PNG cutouts now — no fake edge-mask. The drop-shadow is the
+       soft contact shadow; the ambient .sel-glow behind (colour per piece) makes it
+       pop on dark, and the ::after pool grounds it. */
     filter: drop-shadow(0 24px 28px var(--sel-contact));
   }
   .sel-item.center .sel-obj { animation: selBob 3.6s var(--ease-loop) infinite; }
@@ -409,7 +409,7 @@
   <div class="countdown-bar">
     <span class="label" data-i18n="drop.label">Lanzamiento</span>
     <span class="clock"></span>
-    <span class="date" data-i18n="drop.date">15 NOV 2026</span>
+    <span class="date" data-i18n="drop.date">11 DIC 2026</span>
   </div>
 </div>
 
@@ -736,13 +736,13 @@
   // repeat up and down; the 0.8s slot transition animates each direction.
   function reveal() {
     var shown = false;
-    // The garments fade in just as the wordmark clears. That happens at different
-    // scroll depths because the mobile hero is compressed (120vh / 42vh zoom) vs
-    // desktop (160vh / 72vh) — so the enter/leave thresholds are per-viewport,
-    // or the rack would reveal too late (a blank gap) on phones.
+    // The garments fade in just as the wordmark clears and the pinned hero lets
+    // go. That release depth is (hero-stage − 100vh): desktop 125vh → ~0.25h,
+    // mobile 112vh → ~0.12h. The thresholds track those so the rack reveals right
+    // as the intro clears — no blank gap, no overlap over the "South Side" text.
     var narrow = window.innerWidth <= 560;
-    var ENTER = narrow ? 0.30 : 0.60;
-    var LEAVE = narrow ? 0.24 : 0.55;
+    var ENTER = narrow ? 0.14 : 0.24;
+    var LEAVE = narrow ? 0.09 : 0.18;
     function check() {
       var y = window.scrollY, h = window.innerHeight;
       if (!shown && y > h * ENTER) { shown = true; section.classList.add("in"); ctaFirstVisitHint(); }
