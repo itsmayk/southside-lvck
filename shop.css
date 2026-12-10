@@ -112,7 +112,6 @@ img { display: block; max-width: 100%; }
               padding-top 0.4s var(--ease), padding-bottom 0.4s var(--ease);
 }
 .topbar.compact .site-head { padding-top: 9px; padding-bottom: 9px; }
-.topbar.compact .site-head .mark { opacity: 0; pointer-events: none; }
 .topbar.compact .countdown-bar {
   max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; border-bottom: none;
 }
@@ -126,7 +125,27 @@ img { display: block; max-width: 100%; }
   display: block;
   text-decoration: none;
   line-height: 0;
+  position: relative;
   transition: opacity 0.35s var(--ease);
+}
+
+/* seasonal: a little Santa hat perched on the top-left corner of the logo,
+   leaning left. Injected into .mark by shop-common.js; its own red/white are
+   immune to the logo's invert filter (that only hits .mark img). */
+.site-head .mark .xmas-hat {
+  position: absolute;
+  top: -11px;
+  left: -10px;
+  width: 25px;
+  height: 19px;
+  transform: rotate(-18deg);
+  transform-origin: bottom right;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+@media (max-width: 560px) {
+  .site-head .mark .xmas-hat { top: -9px; left: -8px; width: 21px; height: 16px; }
 }
 
 /* logo-w.png is white on transparent — invert it rather than ship a second

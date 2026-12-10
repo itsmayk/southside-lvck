@@ -133,7 +133,7 @@
     /* shrink the whole rack ~30% (proportional, all screens) without disturbing
        the scroll-pull math: the slot's layout box stays, only its content scales.
        `transform` is free here — the entrance uses `translate`, not `transform`. */
-    transform: scale(0.7); transform-origin: center bottom;
+    transform: scale(0.78); transform-origin: center bottom;
     transition: opacity 0.8s var(--ease), translate 0.8s var(--ease);
     will-change: opacity, translate;
   }
@@ -142,7 +142,7 @@
      a touch so the piece keeps the same (reduced) size — just less dead space. */
   @media (min-width: 861px) {
     .sel-stage { height: min(56vh, 476px); }
-    .sel-slot { transform: scale(0.76); }
+    .sel-slot { transform: scale(0.84); }
   }
   .shop-selector.in .sel-slot { opacity: 1; translate: 0 0; }
 
@@ -258,9 +258,9 @@
   .sel-dots i.on { background: var(--pearl); transform: scale(1.35); }
 
   @media (max-width: 560px) {
-    .sel-stage { height: min(66vh, 548px); }
-    /* garment a touch bigger on phones: ~15% up from the base 0.7 rack scale */
-    .sel-slot { transform: scale(0.8); }
+    .sel-stage { height: min(72vh, 600px); }
+    /* garment noticeably bigger on phones (up from the base rack scale) */
+    .sel-slot { transform: scale(0.92); }
     .sel-arrow { width: 32px; height: 32px; margin-top: -16px; }
     .sel-arrow svg { width: 14px; height: 14px; }
   }

@@ -1323,6 +1323,20 @@
     update();
   }
 
+  /* Seasonal Santa hat on the logo, tilted toward the left. Inlined so its
+     red/white survive the logo's invert filter (which only touches .mark img).
+     Remove this call (or the .xmas-hat CSS) after the season. */
+  function initXmasHat() {
+    var mark = document.querySelector(".site-head .mark");
+    if (!mark || mark.querySelector(".xmas-hat")) return;
+    mark.insertAdjacentHTML("beforeend",
+      '<svg class="xmas-hat" viewBox="0 0 120 90" aria-hidden="true" focusable="false">' +
+        '<path d="M104 74 C 96 24, 44 6, 20 22 C 12 28, 18 40, 38 50 C 58 60, 84 70, 104 74 Z" fill="#D7332E"/>' +
+        '<rect x="30" y="64" width="82" height="16" rx="8" fill="#FBFBF7"/>' +
+        '<circle cx="16" cy="18" r="11" fill="#FBFBF7"/>' +
+      '</svg>');
+  }
+
   /* ---------- shopping cart ----------
      A cart that lives in localStorage and a glass drawer injected into every
      page (like the currency picker), so you can add several pieces across the
@@ -1899,6 +1913,7 @@
     initTheme();
     initCountdown();
     initCompactHeader();
+    initXmasHat();
     initCurrencyControl();
     initCart();
     // fetch live rates, then re-render any prices already on the page
