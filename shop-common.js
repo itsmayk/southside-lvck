@@ -1301,6 +1301,28 @@
     global.addEventListener("lvck:lang", tick);   // "Ya disponible" is translated
   }
 
+  /* Collapsible header. The bar stays slim (menu lines + language) while reading
+     down the page; the logo + countdown strip reveal at the very top and whenever
+     the visitor scrolls back up, and tuck away on scroll-down. Pure class toggle
+     (.topbar.compact); all the motion lives in the CSS. */
+  function initCompactHeader() {
+    var topbar = document.querySelector(".topbar");
+    if (!topbar) return;
+    var lastY = global.scrollY || 0, ticking = false;
+    var TOP = 40, DELTA = 6;   // always open near the top; ignore tiny jitters
+    function update() {
+      var y = global.scrollY || 0;
+      if (y <= TOP) topbar.classList.remove("compact");
+      else if (y > lastY + DELTA) topbar.classList.add("compact");
+      else if (y < lastY - DELTA) topbar.classList.remove("compact");
+      lastY = y; ticking = false;
+    }
+    global.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
+
   /* ---------- shopping cart ----------
      A cart that lives in localStorage and a glass drawer injected into every
      page (like the currency picker), so you can add several pieces across the
@@ -1876,6 +1898,7 @@
   function boot(afterLang) {
     initTheme();
     initCountdown();
+    initCompactHeader();
     initCurrencyControl();
     initCart();
     // fetch live rates, then re-render any prices already on the page

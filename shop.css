@@ -97,6 +97,27 @@ img { display: block; max-width: 100%; }
   gap: 16px;
   padding: 16px clamp(16px, 4vw, 48px);
   border-bottom: 1px solid var(--hairline);
+  transition: padding 0.3s var(--ease);
+}
+
+/* ---- collapsible header ----
+   Default bar is slim: only the menu lines (left) + language (right). The logo
+   and the countdown strip reveal at the top of the page and on scroll-UP, and
+   tuck away on scroll-DOWN (JS toggles .topbar.compact), so the bar barely costs
+   any vertical space while browsing the rack. */
+.countdown-bar {
+  overflow: hidden;
+  max-height: 80px;
+  transition: max-height 0.4s var(--ease), opacity 0.35s var(--ease),
+              padding-top 0.4s var(--ease), padding-bottom 0.4s var(--ease);
+}
+.topbar.compact .site-head { padding-top: 9px; padding-bottom: 9px; }
+.topbar.compact .site-head .mark { opacity: 0; pointer-events: none; }
+.topbar.compact .countdown-bar {
+  max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; border-bottom: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-head, .site-head .mark, .countdown-bar { transition: none; }
 }
 
 .site-head .mark {
@@ -105,6 +126,7 @@ img { display: block; max-width: 100%; }
   display: block;
   text-decoration: none;
   line-height: 0;
+  transition: opacity 0.35s var(--ease);
 }
 
 /* logo-w.png is white on transparent — invert it rather than ship a second
