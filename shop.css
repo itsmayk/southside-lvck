@@ -847,18 +847,17 @@ h1.display {
     #9C9C93 100%);
 }
 
+/* On the light (white) flame the metallic clip washed the word out. In dark mode
+   the label runs SOLID near-black and bold — no shine — so the word reads clearly. */
 :root[data-theme="dark"] .btn .lbl {
-  background: linear-gradient(100deg,
-    #3A3A34 0%,
-    #1C1C18 26%,
-    #000000 43%,
-    #6E6E66 50%,
-    #000000 57%,
-    #1C1C18 74%,
-    #3A3A34 100%);
-  background-size: 340% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #0A0A08;
+  -webkit-text-fill-color: #0A0A08;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  animation: none;
 }
 
 /* In dark mode the disabled button stays LIGHT grey but flat/matte (not the
