@@ -9,7 +9,7 @@
 // (and /es/shop …) — map here through vercel.json rewrites, so each language
 // is its own shareable link with its own cached preview.
 
-const BASE = "https://southside-lvck.vercel.app";
+const BASE = "https://lvckworld.com";
 
 const OG = {
   es: { title: "SouthSide — LVCK", desc: "LVCK vuelve con SouthSide — el drop que marca nuestro nuevo capítulo. 11 DIC 2026.", locale: "es_CO" },
