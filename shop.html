@@ -267,7 +267,9 @@
   .sel-dots i.on { background: var(--pearl); transform: scale(1.35); }
 
   @media (max-width: 560px) {
-    .sel-stage { height: min(62vh, 520px); }
+    .sel-stage { height: min(66vh, 548px); }
+    /* garment a touch bigger on phones: ~15% up from the base 0.7 rack scale */
+    .sel-slot { transform: scale(0.8); }
     .sel-arrow { width: 32px; height: 32px; margin-top: -16px; }
     .sel-arrow svg { width: 14px; height: 14px; }
   }
