@@ -1384,7 +1384,15 @@
     var tag = document.getElementById("tagline");
     if (tag) tag.textContent = product.tagline[lang] || product.tagline.es;
     var price = document.getElementById("price");
-    if (price) price.textContent = LVCK.money(activeCop(product), lang);
+    if (price) {
+      if (LVCK.holidayPct() > 0) {
+        price.innerHTML = '<s class="was">' + LVCK.money(activeCop(product), lang) + '</s> ' +
+          '<span class="now">' + LVCK.money(LVCK.sellCop(activeCop(product)), lang) + '</span>' +
+          '<span class="off-badge">-' + LVCK.holidayPct() + '%</span>';
+      } else {
+        price.textContent = LVCK.money(activeCop(product), lang);
+      }
+    }
     var pnote = document.getElementById("price-note");
     if (pnote) {
       // USD (base) and COP (Colombia/Bold) are exact charges — no note. Every
