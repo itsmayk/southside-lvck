@@ -121,7 +121,7 @@ img { display: block; max-width: 100%; }
 .site-head .mark .xmas-hat {
   position: absolute;
   top: -22px;
-  left: 8px;
+  left: 2px;
   width: 30px;
   height: 23px;
   transform: rotate(-22deg);
@@ -131,7 +131,7 @@ img { display: block; max-width: 100%; }
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
 }
 @media (max-width: 560px) {
-  .site-head .mark .xmas-hat { top: -17px; left: 5px; width: 25px; height: 19px; }
+  .site-head .mark .xmas-hat { top: -17px; left: 1px; width: 25px; height: 19px; }
 }
 
 /* logo-w.png is white on transparent — invert it rather than ship a second
