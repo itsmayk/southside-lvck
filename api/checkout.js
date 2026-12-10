@@ -30,6 +30,14 @@ function activeCop(product) {
   return Number(config.postLaunch ? product.priceCOPPost : product.priceCOP) || 0;
 }
 
+// Christmas promo: holidayDiscountPct comes off every garment. MUST match the
+// client's LVCK.sellCop() rounding (shop-common.js) so Bold charges exactly what
+// the shopper saw. While the promo is on, the set discount is paused (not stacked).
+const HOLIDAY_PCT = Number(config.holidayDiscountPct) || 0;
+function sellCop(cop) {
+  return HOLIDAY_PCT > 0 ? Math.round(cop * (100 - HOLIDAY_PCT) / 100) : cop;
+}
+
 function findSize(productSlug, sizeSlug) {
   const product = products.find((p) => p.slug === productSlug);
   if (!product) return null;
@@ -115,7 +123,7 @@ module.exports = async function handler(req, res) {
     // Complete sets in this order earn setDiscountPct off the two garments. Same
     // rule as the cart drawer (k = min member line counts), recomputed here so the
     // amount Bold charges matches what the shopper saw.
-    const setPct = Number(config.setDiscountPct) || 0;
+    const setPct = HOLIDAY_PCT > 0 ? 0 : (Number(config.setDiscountPct) || 0);
     const countBySlug = {};
     lines.forEach((l) => { countBySlug[l.product.slug] = (countBySlug[l.product.slug] || 0) + 1; });
     const completeSets = [];
@@ -136,7 +144,7 @@ module.exports = async function handler(req, res) {
     if (isCO) {
       // Σ product COP (the exact anchor prices) − set discount + one flat shipping
       let productCOP = 0;
-      for (const l of lines) productCOP += activeCop(l.product);
+      for (const l of lines) productCOP += sellCop(activeCop(l.product));
       let setDiscountCOP = 0;
       for (const cs of completeSets) {
         setDiscountCOP += cs.k * Math.round(setPct / 100 * (activeCop(cs.pA) + activeCop(cs.pB)));
@@ -173,7 +181,7 @@ module.exports = async function handler(req, res) {
     const rate = await fx.usdToCop();   // COP per 1 USD
     const round2 = (n) => Math.round(n * 100) / 100;
     let productUSD = 0;
-    for (const l of lines) productUSD += activeCop(l.product) / rate;
+    for (const l of lines) productUSD += sellCop(activeCop(l.product)) / rate;
     let setDiscountUSD = 0;
     for (const cs of completeSets) setDiscountUSD += cs.k * (setPct / 100) * (activeCop(cs.pA) + activeCop(cs.pB)) / rate;
     productUSD = round2(productUSD); setDiscountUSD = round2(setDiscountUSD);

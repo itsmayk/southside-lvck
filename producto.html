@@ -747,8 +747,15 @@
     tag.id = "tagline";
     col.appendChild(tag);
 
-    var price = el("div", "price", LVCK.money(activeCop(product), lang));
+    var price = el("div", "price");
     price.id = "price";
+    if (LVCK.holidayPct() > 0) {
+      price.innerHTML = '<s class="was">' + LVCK.money(activeCop(product), lang) + '</s> ' +
+        '<span class="now">' + LVCK.money(LVCK.sellCop(activeCop(product)), lang) + '</span>' +
+        '<span class="off-badge">-' + LVCK.holidayPct() + '%</span>';
+    } else {
+      price.textContent = LVCK.money(activeCop(product), lang);
+    }
     col.appendChild(price);
 
     // reference-price disclaimer, shown only when a non-COP currency is selected
@@ -1161,7 +1168,7 @@
     }
     return null;
   }
-  function setPct() { return Number(shopConfig && shopConfig.setDiscountPct) || 0; }
+  function setPct() { return LVCK.holidayPct() > 0 ? 0 : (Number(shopConfig && shopConfig.setDiscountPct) || 0); }
   function currentSetId() {
     if (!shopConfig || !product) return null;
     var sets = shopConfig.sets || [];
@@ -1235,14 +1242,18 @@
     var lang = LVCK.getLang() || "es";
     // COP-based: the set price is the two COP prices; money() shows it exact for
     // Colombia and converted for other currencies.
-    var o = activeCop(product) + activeCop(partner), pct = setPct();
+    var o = LVCK.sellCop(activeCop(product)) + LVCK.sellCop(activeCop(partner)), pct = setPct();
     var d = Math.round(pct / 100 * o);
-    var origStr = LVCK.money(o, lang), nowStr = LVCK.money(o - d, lang), saveStr = LVCK.money(d, lang);
-    line.innerHTML =
-      '<span class="set-price-orig"></span><span class="set-price-now"></span><span class="set-price-save"></span>';
-    line.querySelector(".set-price-orig").textContent = origStr;
-    line.querySelector(".set-price-now").textContent = nowStr;
-    line.querySelector(".set-price-save").textContent = LVCK.t("set.save", lang) + " " + saveStr;
+    if (d > 0) {
+      line.innerHTML =
+        '<span class="set-price-orig"></span><span class="set-price-now"></span><span class="set-price-save"></span>';
+      line.querySelector(".set-price-orig").textContent = LVCK.money(o, lang);
+      line.querySelector(".set-price-now").textContent = LVCK.money(o - d, lang);
+      line.querySelector(".set-price-save").textContent = LVCK.t("set.save", lang) + " " + LVCK.money(d, lang);
+    } else {
+      line.innerHTML = '<span class="set-price-now"></span>';
+      line.querySelector(".set-price-now").textContent = LVCK.money(o, lang);
+    }
   }
 
   // refresh the module's text + price in place on lang/currency change (keeps the
@@ -1677,6 +1688,7 @@
       allProducts = config.products || [];
       shopConfig = config;
       postLaunch = !!config.postLaunch;
+      LVCK.setHolidayPct(config.holidayDiscountPct);
       var slug = param("p");
       product = allProducts.filter(function (p) { return p.slug === slug; })[0] || null;
 

@@ -671,7 +671,15 @@
       var sold = isSold(p);
       nameEl.textContent = nameOf(p, lang);
       if (animate) { nameEl.classList.remove("slam"); void nameEl.offsetWidth; nameEl.classList.add("slam"); }
-      priceEl.textContent = sold ? "" : LVCK.money(activeCop(p), lang);
+      if (sold) {
+        priceEl.textContent = "";
+      } else if (LVCK.holidayPct() > 0) {
+        priceEl.innerHTML = '<s class="was">' + LVCK.money(activeCop(p), lang) + '</s> ' +
+          '<span class="now">' + LVCK.money(LVCK.sellCop(activeCop(p)), lang) + '</span>' +
+          '<span class="off-badge">-' + LVCK.holidayPct() + '%</span>';
+      } else {
+        priceEl.textContent = LVCK.money(activeCop(p), lang);
+      }
       readout.classList.toggle("sold", sold);
       ctaEl.href = link(p);
       ctaEl.classList.toggle("is-sold", sold);
@@ -832,7 +840,7 @@
 
   fetch("shop-config.json")
     .then(function (r) { if (!r.ok) throw new Error("config " + r.status); return r.json(); })
-    .then(function (config) { build(config); LVCK.initReveal(); return fetch("/api/stock"); })
+    .then(function (config) { LVCK.setHolidayPct(config.holidayDiscountPct); build(config); LVCK.initReveal(); return fetch("/api/stock"); })
     .then(function (r) { return r && r.ok ? r.json() : null; })
     .then(function (data) { stock = data; if (products.length) updateReadout(); })
     .catch(function () {

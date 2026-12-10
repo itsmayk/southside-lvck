@@ -134,6 +134,24 @@ img { display: block; max-width: 100%; }
   .site-head .mark .xmas-hat { top: -17px; left: 1px; width: 25px; height: 19px; }
 }
 
+/* ---------- Christmas promo pricing (struck original + discounted + -% badge) ---------- */
+.price .was { color: var(--muted); text-decoration: line-through; opacity: 0.65; margin-right: 7px; font-size: 0.82em; }
+.price .now { color: var(--ink); font-weight: 600; }
+.off-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px 2px;
+  border-radius: 999px;
+  background: #D7332E;
+  color: #FBFBF7;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.6em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+  transform: translateY(-2px);
+}
+
 /* logo-w.png is white on transparent — invert it rather than ship a second
    asset, so the brand only ever maintains one logo file. The logo IS the way
    home; there is no "Shop" link because every page here is the shop. */

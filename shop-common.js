@@ -1393,7 +1393,7 @@
     if (cartCfgP) return cartCfgP;
     cartCfgP = fetch("shop-config.json")
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (c) { cartCfg = c || { products: [] }; return cartCfg; })
+      .then(function (c) { cartCfg = c || { products: [] }; setHolidayPct(cartCfg.holidayDiscountPct); return cartCfg; })
       .catch(function () { cartCfg = { products: [] }; return cartCfg; });
     return cartCfgP;
   }
@@ -1411,7 +1411,14 @@
     for (var i = 0; i < ps.length; i++) if (ps[i].slug === slug) return ps[i];
     return null;
   }
-  function cartActiveCop(p) { return Number((cartCfg && cartCfg.postLaunch) ? p.priceCOPPost : p.priceCOP) || 0; }
+  // Christmas promo: holidayDiscountPct comes off every garment's base price.
+  // The SAME rounding runs in api/checkout.js so Bold charges exactly what's shown.
+  var holidayPctVal = 0;
+  function setHolidayPct(n) { holidayPctVal = Number(n) || 0; }
+  function holidayPct() { return holidayPctVal; }
+  function sellCop(cop) { return holidayPctVal > 0 ? Math.round(cop * (100 - holidayPctVal) / 100) : cop; }
+  function cartBaseCop(p) { return Number((cartCfg && cartCfg.postLaunch) ? p.priceCOPPost : p.priceCOP) || 0; }
+  function cartActiveCop(p) { return sellCop(cartBaseCop(p)); }
   function cartNameOf(p, lang) { var n = p.name; return (n && typeof n === "object") ? (n[lang] || n.es) : n; }
 
   // Shipping for the selected country — mirrors producto.html's shipCostFor, but
@@ -1439,7 +1446,7 @@
      cart it earns `setDiscountPct`. The discount is computed here for the drawer
      AND recomputed identically in api/checkout.js, so what Bold charges matches. */
   function setDefs() { return (cartCfg && cartCfg.sets) || []; }
-  function setDiscountPct() { return Number(cartCfg && cartCfg.setDiscountPct) || 0; }
+  function setDiscountPct() { return holidayPctVal > 0 ? 0 : (Number(cartCfg && cartCfg.setDiscountPct) || 0); }
   function setDefFor(slug) {
     var defs = setDefs();
     for (var i = 0; i < defs.length; i++) if ((defs[i].members || []).indexOf(slug) !== -1) return defs[i];
@@ -1791,7 +1798,7 @@
     if (!pa || !pb) return null;
     var pct = setDiscountPct();
     var o = cartActiveCop(pa) + cartActiveCop(pb), dc = Math.round(pct / 100 * o);
-    return { original: money(o, lang), discounted: money(o - dc, lang), save: money(dc, lang) };
+    return { original: money(o, lang), discounted: money(o - dc, lang), save: money(dc, lang), hasDiscount: dc > 0 };
   }
 
   // Reusable "add the set" glass sheet (used by shop.html's coverflow "+ Set"):
@@ -1836,10 +1843,14 @@
     function renderPrice() {
       var ss = setPriceStrings(def, getLang() || "es");
       if (!ss) { priceLine.textContent = ""; return; }
-      priceLine.innerHTML =
-        '<span class="set-price-orig">' + ss.original + '</span>' +
-        '<span class="set-price-now">' + ss.discounted + '</span>' +
-        '<span class="set-price-save">' + t("set.save", getLang() || "es") + ' ' + ss.save + '</span>';
+      if (ss.hasDiscount) {
+        priceLine.innerHTML =
+          '<span class="set-price-orig">' + ss.original + '</span>' +
+          '<span class="set-price-now">' + ss.discounted + '</span>' +
+          '<span class="set-price-save">' + t("set.save", getLang() || "es") + ' ' + ss.save + '</span>';
+      } else {
+        priceLine.innerHTML = '<span class="set-price-now">' + ss.discounted + '</span>';
+      }
     }
     renderPrice();
 
@@ -1949,6 +1960,7 @@
     cartAdd: cartAdd, cartRemove: cartRemove, cartItems: cartItems,
     cartCount: cartCount, cartClear: cartClear, openCart: openCart, closeCart: closeCart,
     setDefFor: setDefFor, setPartnerSlug: setPartnerSlug, setDiscountPct: setDiscountPct,
-    cartSetSummary: cartSetSummary, openSetSheet: openSetSheet
+    cartSetSummary: cartSetSummary, openSetSheet: openSetSheet,
+    holidayPct: holidayPct, setHolidayPct: setHolidayPct, sellCop: sellCop
   };
 })(window);
