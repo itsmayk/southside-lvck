@@ -530,6 +530,7 @@
   var products = [];
   var postLaunch = false;           // shop-config.postLaunch: false = launch price, true = post-launch
   var shopSets = [];                // shop-config.sets — colorway jacket+jean pairs
+  var shopSetPct = 0;               // set discount %, from config at build time (0 while holiday promo runs)
   function activeCop(p) { return Number(postLaunch ? p.priceCOPPost : p.priceCOP) || 0; }
   function setIdFor(slug) {
     for (var i = 0; i < shopSets.length; i++) if ((shopSets[i].members || []).indexOf(slug) !== -1) return shopSets[i].id;
@@ -563,6 +564,9 @@
     products = config.products || [];
     postLaunch = !!config.postLaunch;
     shopSets = config.sets || [];
+    // set discount straight from the config in hand, so the "−%" badge is right
+    // on first paint (not waiting for shop-common's cart config to load).
+    shopSetPct = (Number(config.holidayDiscountPct) || 0) > 0 ? 0 : (Number(config.setDiscountPct) || 0);
     N = products.length;
 
     // crossfade: blur+fade the loader out while the header mark fades in; the
@@ -736,8 +740,7 @@
         setEl.hidden = !inSet;
         var off = setEl.querySelector(".ss-off");
         if (off) {
-          var sp = LVCK.setDiscountPct ? LVCK.setDiscountPct() : 0;
-          if (inSet && sp > 0) { off.hidden = false; off.textContent = "−" + sp + "%"; }
+          if (inSet && shopSetPct > 0) { off.hidden = false; off.textContent = "−" + shopSetPct + "%"; }
           else { off.hidden = true; }
         }
       }
