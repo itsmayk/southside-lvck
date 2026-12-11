@@ -294,12 +294,14 @@
   .sel-dots i.on { background: var(--pearl); transform: scale(1.35); }
 
   @media (max-width: 560px) {
-    /* phones: the garment is width-constrained, so a tall stage left a big void
-       ABOVE the bottom-aligned piece. Shorten the stage to sit the rack near the
-       top (matching the desktop treatment). */
-    .sel-stage { height: min(54vh, 460px); }
-    /* garment noticeably bigger on phones (up from the base rack scale) */
-    .sel-slot { transform: scale(0.92); }
+    /* phones: the garment is width-constrained (narrow slot), so a tall stage
+       left a void ABOVE the bottom-aligned piece — worst for the wide jacket.
+       Pull the whole rack up: tiny top gap + a short stage close to the garment
+       height, so the set chip is visible at first glance. */
+    .shop-selector { margin-top: clamp(4px, 1vh, 12px); }
+    .sel-stage { height: min(42vh, 360px); }
+    .sel-slot { transform: scale(1); }
+    .sel-readout { margin-top: clamp(4px, 1vh, 12px); }
     .sel-arrow { width: 32px; height: 32px; margin-top: -16px; }
     .sel-arrow svg { width: 14px; height: 14px; }
   }
