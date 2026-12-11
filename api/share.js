@@ -30,7 +30,7 @@ module.exports = async function handler(req, res) {
   const toKey = DEST[q.to] ? q.to : "home";
   const dest = DEST[toKey];
   const og = OG[lang];
-  const img = BASE + "/og-image.png?v=2";
+  const img = BASE + "/og-image.png?v=3";
   const shareUrl = BASE + "/" + lang + (toKey === "shop" ? "/shop" : "");
 
   const html = `<!doctype html>

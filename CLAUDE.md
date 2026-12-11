@@ -47,5 +47,5 @@ The rotating trilingual phrase (`#ss-phrase`) is driven by a **second, separate*
 
 ## Assets
 
-- `logo-w.png` / `og-image.png` — brand logo and the Open Graph share-preview image (logo composited onto the site's dark background, since the raw logo PNG is white-on-transparent and invisible on most link-preview surfaces).
+- `logo-w.png` / `og-image.png` — brand logo and the Open Graph share-preview image (the brand tribal mark in solid black, centered on a bone background).
 - `fonts/AngerStyles.ttf`, `fonts/WrathStyles.ttf` — custom local webfonts loaded via `@font-face`, used for the "South Side" header. Google Fonts (Playfair Display, Cinzel, Saira Stencil, Times New Roman) are used elsewhere via `<link>` tags in the real `<head>`.
