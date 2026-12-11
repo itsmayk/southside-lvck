@@ -214,11 +214,11 @@
       "ship.soon": "Pago internacional en configuración. Muy pronto.",
 
       "dom.title": "Datos de envío",
-      "dom.sub": "Solo lo básico para despachar. Confirmamos tu dirección exacta por WhatsApp antes de enviar.",
+      "dom.sub": "Un chequeo rápido de datos. La dirección y el detalle del pedido los completas después del pago en Bold.",
       "dom.whatsapp": "WhatsApp",
       "dom.product": "Producto",
       "dom.incomplete": "Completa nombre, ciudad y WhatsApp.",
-      "dom.note": "Te escribimos por WhatsApp para confirmar la dirección exacta.",
+      "dom.note": "La dirección exacta la completas después del pago en Bold.",
       "prod.ship.eta": "3–8 días hábiles",
       "prod.ship.calc": "Envío calculado al finalizar la compra",
 
@@ -391,11 +391,11 @@
       "ship.soon": "International payment is being set up. Very soon.",
 
       "dom.title": "Shipping details",
-      "dom.sub": "Just the basics to ship. We'll confirm your exact address over WhatsApp before sending.",
+      "dom.sub": "A quick details check. You'll complete your address and order after paying in Bold.",
       "dom.whatsapp": "WhatsApp",
       "dom.product": "Product",
       "dom.incomplete": "Fill in name, city and WhatsApp.",
-      "dom.note": "We'll message you on WhatsApp to confirm the exact address.",
+      "dom.note": "You'll complete the exact address after paying in Bold.",
       "prod.ship.eta": "3–8 business days",
       "prod.ship.calc": "Shipping calculated at checkout",
 
@@ -568,11 +568,11 @@
       "ship.soon": "Pagamento internacional em configuração. Em breve.",
 
       "dom.title": "Dados de envio",
-      "dom.sub": "Só o básico para despachar. Confirmamos seu endereço exato por WhatsApp antes de enviar.",
+      "dom.sub": "Uma verificação rápida de dados. O endereço e o pedido você completa após o pagamento no Bold.",
       "dom.whatsapp": "WhatsApp",
       "dom.product": "Produto",
       "dom.incomplete": "Preencha nome, cidade e WhatsApp.",
-      "dom.note": "Vamos te chamar no WhatsApp para confirmar o endereço exato.",
+      "dom.note": "O endereço exato você completa após o pagamento no Bold.",
       "prod.ship.eta": "3–8 dias úteis",
       "prod.ship.calc": "Frete calculado no checkout",
 
