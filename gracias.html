@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Gracias — SouthSide x LVCK</title>
+<title>LVCK</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" type="image/png" href="favicon.png?v=9">
 <link rel="apple-touch-icon" href="favicon.png?v=9">
@@ -233,9 +233,9 @@
 
   <section class="join">
     <div class="eyebrow" data-i18n="ty.tag.label">Sal en el feed</div>
-    <p class="lead" data-i18n="ty.tag.copy">Súbela con #SouthSide y etiquétanos. Reposteamos a los del drop.</p>
+    <p class="lead" data-i18n="ty.tag.copy">Súbela con #LVCK y etiquétanos. Reposteamos a los del drop.</p>
     <div class="join-actions">
-      <button type="button" class="chip" id="copy-hash" data-hash="#SouthSide"><span data-i18n="ty.tag.hash">Copiar #SouthSide</span></button>
+      <button type="button" class="chip" id="copy-hash" data-hash="#LVCK"><span data-i18n="ty.tag.hash">Copiar #LVCK</span></button>
       <a class="tag-link" href="https://instagram.com/lvck.world" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"></circle></svg><span data-i18n="ty.tag.cta">Etiquétanos</span></a>
     </div>
   </section>
@@ -244,7 +244,7 @@
 </main>
 
 <footer class="site-foot">
-  <div data-i18n="foot.brand">LVCK · South Side</div>
+  <div data-i18n="foot.brand">LVCK</div>
   <div data-i18n="foot.note">Bogotá, Colombia</div>
 </footer>
 
@@ -349,13 +349,13 @@
     });
   })();
 
-  /* "Sal en el feed": copy the #SouthSide hashtag (the "Etiquétanos" link now
+  /* "Sal en el feed": copy the #LVCK hashtag (the "Etiquétanos" link now
      goes straight to @lvck.world). */
   (function () {
     document.addEventListener("click", function (e) {
       var hashBtn = e.target.closest && e.target.closest("#copy-hash");
       if (!hashBtn) return;
-      var tag = hashBtn.getAttribute("data-hash") || "#SouthSide";
+      var tag = hashBtn.getAttribute("data-hash") || "#LVCK";
       var done = function () {
         hashBtn.classList.add("done");
         var span = hashBtn.querySelector("span");

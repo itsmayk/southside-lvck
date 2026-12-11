@@ -12,9 +12,9 @@
 const BASE = "https://lvckworld.com";
 
 const OG = {
-  es: { title: "SouthSide — LVCK", desc: "LVCK vuelve con SouthSide — el drop que marca nuestro nuevo capítulo. 11 DIC 2026.", locale: "es_CO" },
-  en: { title: "SouthSide — LVCK", desc: "LVCK returns with SouthSide — the drop that marks our new chapter. 11 DEC 2026.", locale: "en_US" },
-  pt: { title: "SouthSide — LVCK", desc: "A LVCK volta com SouthSide — o drop que marca nosso novo capítulo. 11 DEZ 2026.", locale: "pt_BR" }
+  es: { title: "LVCK", desc: "LVCK vuelve. Nuevo drop, nuevo comienzo. 11 DIC 2026.", locale: "es_CO" },
+  en: { title: "LVCK", desc: "LVCK is back. New drop, new beginning. 11 DEC 2026.", locale: "en_US" },
+  pt: { title: "LVCK", desc: "A LVCK está de volta. Novo drop, novo começo. 11 DEZ 2026.", locale: "pt_BR" }
 };
 const DEST = { home: "/", shop: "/shop.html" };
 
@@ -41,7 +41,7 @@ module.exports = async function handler(req, res) {
 <meta name="robots" content="noindex">
 <title>${esc(og.title)}</title>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="SouthSide">
+<meta property="og:site_name" content="LVCK">
 <meta property="og:title" content="${esc(og.title)}">
 <meta property="og:description" content="${esc(og.desc)}">
 <meta property="og:image" content="${img}">
