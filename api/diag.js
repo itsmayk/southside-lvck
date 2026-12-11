@@ -7,7 +7,8 @@ module.exports = async function handler(req, res) {
   const test = process.env.BOLD_API_KEY_TEST || "";
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
-    boldEnvRaw: process.env.BOLD_ENV || null,     // "production" | "test" | null (not a secret)
+    boldEnvIsProduction: process.env.BOLD_ENV === "production", // safe boolean, no raw value
+    boldEnvLooksWrong: Boolean(process.env.BOLD_ENV) && process.env.BOLD_ENV !== "production" && process.env.BOLD_ENV !== "test",
     resolvedEnv: bold.env(),                        // what the code actually uses
     prodKeySet: Boolean(prod),
     testKeySet: Boolean(test),
