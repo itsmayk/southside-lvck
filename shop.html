@@ -379,11 +379,10 @@
      While the centered loader shows, the header mark is hidden and blurred, so
      the two logos never appear doubled. When the rack is built the header mark
      fades in and sharpens from a blur, while the loader blurs and fades out. */
-  .site-head .mark img { transition: opacity 0.6s var(--ease), filter 0.6s var(--ease); }
-  .rack-loading .site-head .mark img {
-    opacity: 0;
-    filter: invert(var(--logo-invert)) blur(7px);
-  }
+  /* fade the whole mark (logo + its Santa hat) as one, so the hat crossfades
+     together with the logo instead of popping in on its own. */
+  .site-head .mark { transition: opacity 0.6s var(--ease), filter 0.6s var(--ease); }
+  .rack-loading .site-head .mark { opacity: 0; filter: blur(7px); }
   .sel-skeleton.leaving { position: absolute; inset: 0; pointer-events: none; }
   .sel-skeleton.leaving .sk-logo {
     animation: none;
