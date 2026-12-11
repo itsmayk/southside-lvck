@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>LVCK · Panel</title>
+<style>
+  :root {
+    --bg: #171715; --panel: #1f1f1c; --edge: #33332e; --ink: #F5F5F0;
+    --muted: #9a9a90; --accent: #D7332E; --ok: #3f9d6a; --warn: #c9a227;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px; line-height: 1.5;
+  }
+  a { color: var(--ink); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 18px; }
+  header.bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; background: rgba(23,23,21,0.86);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--edge);
+  }
+  header.bar .brand { font-weight: 800; letter-spacing: 0.18em; }
+  header.bar .sp { flex: 1; }
+  button {
+    font: inherit; cursor: pointer; color: var(--ink);
+    background: #2a2a26; border: 1px solid var(--edge); border-radius: 8px;
+    padding: 8px 13px; transition: border-color .15s, background .15s;
+  }
+  button:hover { border-color: #55554d; }
+  button.primary { background: var(--ink); color: #111; border-color: var(--ink); font-weight: 700; }
+  button.sm { padding: 5px 9px; font-size: 12px; }
+  input {
+    font: inherit; color: var(--ink); background: #111; border: 1px solid var(--edge);
+    border-radius: 8px; padding: 9px 11px; width: 100%;
+  }
+  input.num { width: 70px; text-align: center; padding: 5px; }
+  .tabs { display: flex; gap: 8px; margin: 16px 0; }
+  .tabs button.on { background: var(--ink); color: #111; border-color: var(--ink); font-weight: 700; }
+  .card { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--edge); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  td.r, th.r { text-align: right; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pill.ok { background: rgba(63,157,106,0.18); color: #7fd3a3; }
+  .pill.pend { background: rgba(201,162,39,0.18); color: #e2c860; }
+  .pill.low { background: rgba(215,51,46,0.18); color: #f0908c; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .center-screen { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .login { width: min(360px, 100%); }
+  .login h1 { letter-spacing: 0.18em; margin: 0 0 6px; }
+  .err { color: #f0908c; min-height: 18px; margin-top: 8px; font-size: 13px; }
+  .hint { font-size: 12px; }
+  .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .hidden { display: none !important; }
+  .small { font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="center-screen">
+  <div class="login card">
+    <h1>LVCK · Panel</h1>
+    <p class="muted small">Acceso privado. Ingresa la contraseña.</p>
+    <input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password" />
+    <div style="margin-top:10px"><button class="primary" id="enter" style="width:100%">Entrar</button></div>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="bar">
+    <span class="brand">LVCK</span>
+    <span class="muted small">Panel</span>
+    <span class="sp"></span>
+    <button class="sm" id="refresh">Refrescar</button>
+    <button class="sm" id="logout">Salir</button>
+  </header>
+  <div class="wrap">
+    <div class="tabs">
+      <button id="tabVentas" class="on">Ventas</button>
+      <button id="tabStock">Stock</button>
+    </div>
+    <div id="viewVentas"></div>
+    <div id="viewStock" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = "lvck-admin-key";
+  var $ = function (id) { return document.getElementById(id); };
+  var pw = sessionStorage.getItem(KEY) || "";
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ "x-admin-key": pw }, opts.headers || {});
+    return fetch(path, opts).then(function (r) {
+      if (r.status === 401) { throw { code: 401 }; }
+      if (r.status === 503) { return r.json().then(function (j) { throw { code: 503, j: j }; }); }
+      return r.json();
+    });
+  }
+
+  function money(n, cur) {
+    n = Number(n) || 0;
+    if (cur === "USD") return "$" + n.toFixed(2) + " USD";
+    return "$" + n.toLocaleString("es-CO") + " COP";
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function fdate(ms) { if (!ms) return "—"; var d = new Date(Number(ms)); return d.toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); }
+
+  // ---- login ----
+  function showLogin(msg) {
+    $("app").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    $("loginErr").textContent = msg || "";
+  }
+  function showApp() {
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    loadVentas(); loadStock();
+  }
+  function tryLogin(candidate) {
+    pw = candidate;
+    sessionStorage.setItem(KEY, pw);
+    return api("/api/admin?action=stock").then(function () { showApp(); }).catch(function (e) {
+      sessionStorage.removeItem(KEY); pw = "";
+      if (e && e.code === 503) showLogin("El panel no está configurado (falta ADMIN_PASSWORD en Vercel).");
+      else showLogin("Contraseña incorrecta.");
+    });
+  }
+  $("enter").addEventListener("click", function () { tryLogin($("pw").value); });
+  $("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") tryLogin($("pw").value); });
+  $("logout").addEventListener("click", function () { sessionStorage.removeItem(KEY); pw = ""; showLogin(""); });
+  $("refresh").addEventListener("click", function () { loadVentas(); loadStock(); });
+
+  // ---- tabs ----
+  $("tabVentas").addEventListener("click", function () { setTab("ventas"); });
+  $("tabStock").addEventListener("click", function () { setTab("stock"); });
+  function setTab(t) {
+    $("tabVentas").classList.toggle("on", t === "ventas");
+    $("tabStock").classList.toggle("on", t === "stock");
+    $("viewVentas").classList.toggle("hidden", t !== "ventas");
+    $("viewStock").classList.toggle("hidden", t !== "stock");
+  }
+
+  // ---- ventas ----
+  function loadVentas() {
+    $("viewVentas").innerHTML = '<div class="card muted">Cargando ventas…</div>';
+    api("/api/admin?action=orders").then(function (d) {
+      var orders = d.orders || [];
+      if (!orders.length) { $("viewVentas").innerHTML = '<div class="card muted">Aún no hay órdenes registradas.</div>'; return; }
+      var paid = orders.filter(function (o) { return o.paid; }).length;
+      var html = '<div class="card"><b>' + orders.length + '</b> órdenes · <span class="pill ok">' + paid + ' pagadas</span> <span class="pill pend">' + (orders.length - paid) + ' pendientes</span></div>';
+      html += '<div class="card" style="overflow-x:auto"><table><thead><tr>' +
+        '<th>Fecha</th><th>Estado</th><th>Prendas</th><th>Comprador</th><th class="r">Total</th><th>Guía</th><th>Ref</th>' +
+        '</tr></thead><tbody>';
+      orders.forEach(function (o) {
+        var items = (o.items || []).map(function (it) { return esc(it.name || it.product) + ' <span class="muted">(' + esc(it.size) + ')</span>'; }).join("<br>");
+        var a = o.address || {};
+        var who = [a.name, a.city, a.whatsapp].filter(Boolean).map(esc).join(" · ") || '<span class="muted">—</span>';
+        var am = o.amounts || {};
+        var total = am.currency === "USD" ? money(am.totalUSD, "USD") : money(am.totalCOP, "COP");
+        var tr = o.tracking || null;
+        var guia = tr ? (tr.url ? '<a href="' + esc(tr.url) + '" target="_blank" rel="noopener">' + esc(tr.carrier || "Ver guía") + " " + esc(tr.number || "") + '</a>' : esc((tr.carrier || "") + " " + (tr.number || ""))) : '<span class="muted">—</span>';
+        html += '<tr>' +
+          '<td class="small">' + fdate(o.createdAt) + '</td>' +
+          '<td>' + (o.paid ? '<span class="pill ok">Pagado</span>' : '<span class="pill pend">Pendiente</span>') + '</td>' +
+          '<td class="small">' + items + '</td>' +
+          '<td class="small">' + who + '</td>' +
+          '<td class="r">' + total + '</td>' +
+          '<td class="small">' + guia + '</td>' +
+          '<td class="mono">' + esc(o.reference) + '</td>' +
+          '</tr>';
+      });
+      html += '</tbody></table></div>';
+      $("viewVentas").innerHTML = html;
+    }).catch(handleErr);
+  }
+
+  // ---- stock ----
+  function loadStock() {
+    $("viewStock").innerHTML = '<div class="card muted">Cargando stock…</div>';
+    api("/api/admin?action=stock").then(function (d) {
+      var groups = d.stock || [];
+      var html = '<div class="card small muted">Disponible = total − vendidos − reservados. «Reponer» pone los vendidos en 0. Cambia «vendidos» y guarda para corregir.</div>';
+      groups.forEach(function (g) {
+        html += '<div class="card"><div style="margin-bottom:8px"><b>' + esc(g.name) + '</b> <span class="muted mono small">' + esc(g.product) + '</span></div>';
+        html += '<div style="overflow-x:auto"><table><thead><tr><th>Talla</th><th class="r">Total</th><th class="r">Vendidos</th><th class="r">Reservados</th><th class="r">Disponibles</th><th>Acciones</th></tr></thead><tbody>';
+        (g.sizes || []).forEach(function (s) {
+          var low = s.available <= 0;
+          html += '<tr>' +
+            '<td><b>' + esc(s.size) + '</b></td>' +
+            '<td class="r">' + s.total + '</td>' +
+            '<td class="r"><input class="num" type="number" min="0" value="' + s.sold + '" data-sold="' + esc(s.slug) + '"></td>' +
+            '<td class="r">' + s.held + '</td>' +
+            '<td class="r">' + (low ? '<span class="pill low">' + s.available + '</span>' : '<b>' + s.available + '</b>') + '</td>' +
+            '<td><div class="row-actions">' +
+              '<button class="sm" data-save="' + esc(s.slug) + '">Guardar</button>' +
+              '<button class="sm" data-restock="' + esc(s.slug) + '">Reponer</button>' +
+              '<button class="sm" data-resv="' + esc(s.slug) + '">Limpiar reservas</button>' +
+            '</div></td>' +
+            '</tr>';
+        });
+        html += '</tbody></table></div></div>';
+      });
+      $("viewStock").innerHTML = html;
+      wireStock();
+    }).catch(handleErr);
+  }
+
+  function post(bodyObj) {
+    return api("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bodyObj) });
+  }
+  function wireStock() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-save]"), function (b) {
+      b.addEventListener("click", function () {
+        var slug = b.getAttribute("data-save");
+        var inp = document.querySelector('[data-sold="' + slug + '"]');
+        var val = inp ? inp.value : 0;
+        b.disabled = true; b.textContent = "…";
+        post({ action: "setSold", sizeSlug: slug, sold: val }).then(loadStock).catch(handleErr);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-restock]"), function (b) {
+      b.addEventListener("click", function () {
+        var slug = b.getAttribute("data-restock");
+        if (!confirm("¿Reponer " + slug + "? Pone los vendidos en 0 (disponible vuelve al total).")) return;
+        b.disabled = true;
+        post({ action: "setSold", sizeSlug: slug, sold: 0 }).then(loadStock).catch(handleErr);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-resv]"), function (b) {
+      b.addEventListener("click", function () {
+        var slug = b.getAttribute("data-resv");
+        b.disabled = true;
+        post({ action: "clearResv", sizeSlug: slug }).then(loadStock).catch(handleErr);
+      });
+    });
+  }
+
+  function handleErr(e) {
+    if (e && e.code === 401) { showLogin("Sesión expirada, ingresa de nuevo."); return; }
+    if (e && e.code === 503) { alert("El panel no está configurado (falta ADMIN_PASSWORD) o la base de datos no responde."); return; }
+    alert("Error cargando datos. Intenta Refrescar.");
+  }
+
+  // boot: if we have a stored key, try it; else show login
+  if (pw) { tryLogin(pw); } else { showLogin(""); }
+})();
+</script>
+</body>
+</html>

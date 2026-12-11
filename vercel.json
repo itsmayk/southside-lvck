@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/", "destination": "/shop.html" },
+    { "source": "/admin", "destination": "/admin.html" },
     { "source": "/es", "destination": "/api/share?lang=es&to=home" },
     { "source": "/en", "destination": "/api/share?lang=en&to=home" },
     { "source": "/pt", "destination": "/api/share?lang=pt&to=home" },
