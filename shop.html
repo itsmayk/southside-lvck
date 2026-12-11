@@ -104,7 +104,7 @@
      rail is absolute, so keeping them out of the stage avoids overlap) */
   .sel-stage {
     position: relative;
-    height: min(74vh, 640px);
+    height: min(58vh, 520px);
     /* the parked (opacity:0) far item sits at +62vw; clip it so it can't widen
        the page (which would shove fixed overlays off-centre) */
     overflow-x: clip;
@@ -261,7 +261,10 @@
   .sel-dots i.on { background: var(--pearl); transform: scale(1.35); }
 
   @media (max-width: 560px) {
-    .sel-stage { height: min(72vh, 600px); }
+    /* phones: the garment is width-constrained, so a tall stage left a big void
+       ABOVE the bottom-aligned piece. Shorten the stage to sit the rack near the
+       top (matching the desktop treatment). */
+    .sel-stage { height: min(54vh, 460px); }
     /* garment noticeably bigger on phones (up from the base rack scale) */
     .sel-slot { transform: scale(0.92); }
     .sel-arrow { width: 32px; height: 32px; margin-top: -16px; }
@@ -347,38 +350,27 @@
     .how { width: calc(100% - 24px); }
   }
 
-  /* ---------- loading skeleton ----------
-     A ghost garment + ghost readout lines with a soft shimmer, shown while
-     shop-config.json is in flight so the rack area never flashes empty. Built
-     from the same glass tokens as everything else; removed by build(). */
-  .sel-skeleton { padding-top: clamp(10px, 3vh, 34px); text-align: center; }
-  .sel-skeleton .sk-stage {
-    height: min(52vh, 440px);
-    display: grid; place-items: end center;
+  /* ---------- loading state ----------
+     A soft-pulsing brand mark centered in the rack area while shop-config.json
+     is in flight, so the page never flashes empty boxes. The logo is white on
+     transparent, so it uses the same invert filter as the header. Removed by
+     build(). Respects reduced-motion. */
+  .sel-skeleton {
+    min-height: min(70vh, 560px);
+    display: grid; place-items: center;
   }
-  .sel-skeleton .sk-obj {
-    width: clamp(150px, 24vw, 244px); height: 100%;
-    border-radius: 22px 22px 34px 34px;
+  .sel-skeleton .sk-logo {
+    width: clamp(52px, 9vw, 84px); height: auto;
+    filter: invert(var(--logo-invert));
+    animation: skPulse 1.5s var(--ease-loop) infinite;
   }
-  .sel-skeleton .sk-line { height: 14px; border-radius: 999px; margin: 14px auto 0; }
-  .sel-skeleton .sk-name  { width: min(60vw, 190px); height: 20px; margin-top: clamp(12px, 2.4vh, 26px); }
-  .sel-skeleton .sk-price { width: 90px; }
-  .sel-skeleton .sk-btn   { width: 160px; height: 30px; margin-top: 22px; }
-  .sel-skeleton .sk-obj,
-  .sel-skeleton .sk-line {
-    position: relative; overflow: hidden;
-    background: var(--glass);
-    border: 1px solid var(--glass-edge);
+  @keyframes skPulse {
+    0%, 100% { opacity: 0.25; transform: scale(0.95); }
+    50%      { opacity: 0.7;  transform: scale(1); }
   }
-  .sel-skeleton .sk-obj::after,
-  .sel-skeleton .sk-line::after {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(100deg,
-      transparent 30%, color-mix(in srgb, var(--ink) 9%, transparent) 50%, transparent 70%);
-    background-size: 220% 100%;
-    animation: skShimmer 1.4s var(--ease-loop) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    .sel-skeleton .sk-logo { animation: none; opacity: 0.5; }
   }
-  @keyframes skShimmer { 0% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
 
   /* shown in place of the rack if shop-config.json can't load */
   .missing {
@@ -413,12 +405,9 @@
 
 
 <main class="shop-selector" id="shop-selector" aria-roledescription="carrusel de prendas">
-  <!-- placeholder shown until shop-config.json loads; removed by build() -->
+  <!-- loader shown until shop-config.json loads; removed by build() -->
   <div class="sel-skeleton" aria-hidden="true">
-    <div class="sk-stage"><div class="sk-obj"></div></div>
-    <div class="sk-line sk-name"></div>
-    <div class="sk-line sk-price"></div>
-    <div class="sk-line sk-btn"></div>
+    <img class="sk-logo" src="logo-w.png" alt="">
   </div>
 </main>
 
