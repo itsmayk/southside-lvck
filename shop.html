@@ -571,6 +571,7 @@
 (function () {
   var section = document.getElementById("shop-selector");
   var stage, rail, readout, nameEl, priceEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl, flipBtn;
+  var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var audioCtx = null, soundOff = false;
   try { soundOff = localStorage.getItem("ss-sound") === "off"; } catch (e) {}
   var products = [];
@@ -727,10 +728,10 @@
       if (p.photos[1]) {
         var backFace = document.createElement("div");
         backFace.className = "ss-face back";
-        var backImg = faceImg(p.photos[1]);
-        backImg.loading = "lazy";   // only seen on flip — don't delay first paint
-        backFace.appendChild(backImg);
+        backFace.appendChild(faceImg(p.photos[1]));   // shown first on entry, so eager
         flip.appendChild(backFace);
+        if (!REDUCED) flip.classList.add("flipped");  // enter showing the BACK; the
+        // reveal turns the centred one to the front
       } else {
         flip.classList.add("no-back");
       }
@@ -784,17 +785,16 @@
       var objEl = item.querySelector(".sel-obj");
       if (off === 0) centerObj = objEl;
       else if (objEl) objEl.style.transform = "";   // clear stale tilt off-centre
-      var flEl = item.querySelector(".ss-flip");
-      if (flEl) flEl.classList.remove("flipped");   // every (re)layout starts on the front
     });
     if (glowEl) glowEl.style.color = products[current].accent || "";
     Array.prototype.forEach.call(dotsWrap.children, function (d, i) { d.classList.toggle("on", i === current); });
     if (flipBtn) {                                  // the ↻ control only makes sense with a back
       var cFlip = centerObj && centerObj.querySelector(".ss-flip");
       var hasBack = !!cFlip && !cFlip.classList.contains("no-back");
-      flipBtn.classList.remove("on");
+      flipBtn.classList.toggle("on", hasBack && cFlip.classList.contains("flipped"));
       flipBtn.style.display = hasBack ? "" : "none";
     }
+    revealCenter();   // a garment seen from the back turns to its front once centred
   }
 
   // animate=true only on a real garment change (swap fade + name slam); a plain
@@ -844,6 +844,23 @@
 
   function select(i) { current = ((i % N) + N) % N; layout(); updateReadout(true); playWhoosh(); speculateCenter(); }
   function step(dir) { select(current + dir); }
+
+  // Entrance reveal: a garment enters showing its BACK (.flipped set at build).
+  // The first time it becomes centred, it turns to the front and stays there.
+  // Already-front garments (revisited, or reduced-motion) are left untouched.
+  var firstReveal = true;
+  function revealCenter() {
+    if (!centerObj) return;
+    var fl = centerObj.querySelector(".ss-flip");
+    if (!fl || !fl.classList.contains("flipped")) return;
+    var delay = firstReveal ? 850 : 380;   // let the back be seen on entry; snappier on nav
+    firstReveal = false;
+    setTimeout(function () {
+      if (!fl.classList.contains("flipped")) return;        // user already turned it
+      fl.classList.remove("flipped");
+      if (flipBtn && centerObj && centerObj.querySelector(".ss-flip") === fl) flipBtn.classList.remove("on");
+    }, delay);
+  }
 
   // turn the centred garment around (front↔back); keeps the ↻ button state in sync
   function toggleFlip() {
