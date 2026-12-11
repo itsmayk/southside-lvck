@@ -172,6 +172,50 @@
   }
   .ship-save:hover { filter: brightness(1.12); }
   .ship-save.is-disabled { opacity: 0.55; pointer-events: none; }
+
+  /* ---- alternating "cuadros": dark / light blocks that build the page.
+         Each section is a self-contained box with fixed colours (independent of
+         the page theme) so the rhythm reads negro / blanco / negro / blanco, with
+         the shipping-details box white so it stands out. Children keep using the
+         theme vars (--ink/--muted/--hairline/--glass) — we just re-point those
+         vars inside each box, so forms, lists and chips recolour automatically. */
+  .thanks { padding-bottom: clamp(44px, 9vh, 78px); }
+  .ty-card {
+    border-radius: 20px;
+    padding: clamp(26px, 5vw, 42px);
+    margin-top: 16px;
+    text-align: left;
+    box-shadow: 0 20px 55px -30px rgba(0,0,0,0.55);
+  }
+  .ty-card.dark {
+    --ink: #F3F2EB; --muted: #A8A59A; --hairline: rgba(255,255,255,0.14);
+    --glass: rgba(255,255,255,0.06); --glass-edge: rgba(255,255,255,0.20);
+    background: #16150F; color: var(--ink);
+  }
+  .ty-card.light {
+    --ink: #1a1915; --muted: #6c6a60; --hairline: rgba(0,0,0,0.12);
+    --glass: rgba(0,0,0,0.035); --glass-edge: rgba(0,0,0,0.16);
+    background: #ffffff; color: var(--ink);
+  }
+  /* each box owns its spacing now — drop the old hairline separators */
+  .thanks .ty-card.next,
+  .thanks .ty-card.join { border-top: none; margin-top: 16px; }
+  .thanks .ty-card.join { padding-top: clamp(26px, 5vw, 42px); }
+  .ty-card.next h2 { margin-top: 0; }
+  /* hero box keeps the chrome wordmark centred */
+  .ty-hero { text-align: center; }
+  .ty-hero .eyebrow { margin-bottom: 14px; }
+  .ty-card .sub { margin-top: 14px; }
+  /* the warning reads dark-red on the white data box in either theme */
+  .ty-card.light .ship-form-warn { color: #b23b3b; }
+  /* the hero box's padding stacks on top of .thanks's own padding, which squeezed
+     the big chrome wordmark; slim side padding + a slightly smaller cap keep
+     "GRACIAS" fully inside the box */
+  .ty-hero { padding-left: clamp(14px, 2.5vw, 22px); padding-right: clamp(14px, 2.5vw, 22px); }
+  .ty-hero h1.chrome { font-size: clamp(40px, 9.5vw, 78px); }
+  /* the track link stays hidden until there is a real tracking URL — .tag-link's
+     own display would otherwise override the [hidden] attribute */
+  #ship-track[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -196,20 +240,13 @@
 </div>
 
 <main class="thanks">
-  <div class="eyebrow" data-i18n="ty.eyebrow">Pedido confirmado</div>
-  <h1 class="chrome" data-i18n="ty.title">Gracias</h1>
-  <p class="sub" data-i18n="ty.sub">Tu pedido entró.</p>
+  <div class="ty-card dark ty-hero">
+    <div class="eyebrow" data-i18n="ty.eyebrow">Pedido confirmado</div>
+    <h1 class="chrome" data-i18n="ty.title">Gracias</h1>
+    <p class="sub" data-i18n="ty.sub">Tu pedido entró.</p>
+  </div>
 
-  <section class="next">
-    <h2 data-i18n="ty.next">Qué sigue</h2>
-    <ol>
-      <li data-i18n="ty.n1">Revisa tu correo.</li>
-      <li data-i18n="ty.n2">Preparamos tu pedido.</li>
-      <li data-i18n="ty.n3">¿Algo no cuadra? Escríbenos.</li>
-    </ol>
-  </section>
-
-  <section class="next ship-status" id="ship-status" hidden>
+  <section class="next ship-status ty-card light" id="ship-status" hidden>
     <h2 data-i18n="ty.ship.title">Envío</h2>
 
     <!-- collect the full shipping details now that the payment is done -->
@@ -231,7 +268,16 @@
     <a id="ship-track" class="tag-link" href="#" target="_blank" rel="noopener" hidden><span data-i18n="ty.ship.track">Rastrear envío</span></a>
   </section>
 
-  <section class="join">
+  <section class="next ty-card dark">
+    <h2 data-i18n="ty.next">Qué sigue</h2>
+    <ol>
+      <li data-i18n="ty.n1">Revisa tu correo.</li>
+      <li data-i18n="ty.n2">Preparamos tu pedido.</li>
+      <li data-i18n="ty.n3">¿Algo no cuadra? Escríbenos.</li>
+    </ol>
+  </section>
+
+  <section class="join ty-card light">
     <div class="eyebrow" data-i18n="ty.tag.label">Sal en el feed</div>
     <p class="lead" data-i18n="ty.tag.copy">Súbela con #LVCK y etiquétanos. Reposteamos a los del drop.</p>
     <div class="join-actions">
