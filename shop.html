@@ -201,8 +201,12 @@
     transform: rotateY(180deg);
   }
   .ss-flip.flipped { transform: rotateY(180deg); }
+  /* hover always reveals the OTHER face: a garment resting on its front turns to
+     the back, and one resting on its back (the default after entry) turns to the
+     front. The .flipped rule needs the higher specificity to beat .ss-flip.flipped. */
   @media (hover: hover) {
     .sel-item.center .sel-obj:hover .ss-flip:not(.no-back):not(.flipped) { transform: rotateY(180deg); }
+    .sel-item.center .sel-obj:hover .ss-flip.flipped { transform: rotateY(0deg); }
   }
   .sel-item.center .sel-obj { animation: selBob 3.6s var(--ease-loop) infinite; }
   @keyframes selBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
@@ -728,10 +732,10 @@
       if (p.photos[1]) {
         var backFace = document.createElement("div");
         backFace.className = "ss-face back";
-        backFace.appendChild(faceImg(p.photos[1]));   // shown first on entry, so eager
+        backFace.appendChild(faceImg(p.photos[1]));   // the resting view, so eager
         flip.appendChild(backFace);
-        if (!REDUCED) flip.classList.add("flipped");  // enter showing the BACK; the
-        // reveal turns the centred one to the front
+        if (REDUCED) flip.classList.add("flipped");   // reduced-motion rests on the
+        // BACK with no turn; otherwise it enters on the FRONT and turns to the back
       } else {
         flip.classList.add("no-back");
       }
@@ -845,20 +849,21 @@
   function select(i) { current = ((i % N) + N) % N; layout(); updateReadout(true); playWhoosh(); speculateCenter(); }
   function step(dir) { select(current + dir); }
 
-  // Entrance reveal: a garment enters showing its BACK (.flipped set at build).
-  // The first time it becomes centred, it turns to the front and stays there.
-  // Already-front garments (revisited, or reduced-motion) are left untouched.
+  // Entrance reveal: a garment enters showing its FRONT, then the first time it
+  // becomes centred it turns to the BACK (the resting view) and stays there.
+  // Already-back garments (revisited, or reduced-motion) are left untouched.
   var firstReveal = true;
   function revealCenter() {
     if (!centerObj) return;
     var fl = centerObj.querySelector(".ss-flip");
-    if (!fl || !fl.classList.contains("flipped")) return;
-    var delay = firstReveal ? 850 : 380;   // let the back be seen on entry; snappier on nav
+    if (!fl || fl.classList.contains("no-back")) return;
+    if (fl.classList.contains("flipped")) return;           // already on the back
+    var delay = firstReveal ? 850 : 380;   // let the front be seen on entry; snappier on nav
     firstReveal = false;
     setTimeout(function () {
-      if (!fl.classList.contains("flipped")) return;        // user already turned it
-      fl.classList.remove("flipped");
-      if (flipBtn && centerObj && centerObj.querySelector(".ss-flip") === fl) flipBtn.classList.remove("on");
+      if (fl.classList.contains("flipped")) return;         // user already turned it
+      fl.classList.add("flipped");
+      if (flipBtn && centerObj && centerObj.querySelector(".ss-flip") === fl) flipBtn.classList.add("on");
     }, delay);
   }
 
