@@ -378,6 +378,16 @@
     line-height: 1.7;
     color: var(--muted);
   }
+  /* feature list for the real product description */
+  .fact .body ul.fact-list {
+    list-style: none; padding: 0 0 18px; margin: 0;
+    font-size: 14px; line-height: 1.6; color: var(--muted);
+  }
+  .fact .body ul.fact-list li { position: relative; padding-left: 16px; margin-bottom: 7px; }
+  .fact .body ul.fact-list li:last-child { margin-bottom: 0; }
+  .fact .body ul.fact-list li::before {
+    content: "—"; position: absolute; left: 0; color: var(--ink); opacity: 0.5;
+  }
 
   /* ---------- size guide ---------- */
   .sheet {
@@ -969,6 +979,13 @@
         // refreshShipping() — not a PENDING placeholder
         var sf = el("p"); sf.id = "ship-fact";
         inner.appendChild(sf);
+      } else if (key === "p.desc" && product && product.desc) {
+        // real per-product description (feature list) from shop-config.json
+        var lg = LVCK.getLang() || "es";
+        var items = product.desc[lg] || product.desc.es || [];
+        var ul = el("ul", "fact-list");
+        items.forEach(function (line) { ul.appendChild(el("li", null, line)); });
+        inner.appendChild(ul);
       } else {
         var p = el("p", "todo");
         p.dataset.todo = key;
