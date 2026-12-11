@@ -1732,19 +1732,28 @@ html.cart-open { overflow: hidden; }
 
 /* the reusable "add the set" glass sheet (shop.html coverflow "+ Set") */
 .set-sheet .set-panel { width: min(460px, 90vw); gap: 16px; }
-.set-cols { display: flex; gap: 14px; }
+.set-cols { display: flex; gap: 14px; align-items: stretch; }
 .set-col {
   flex: 1 1 0;
   min-width: 0;
+  display: flex; flex-direction: column;   /* so the size row can sit at the bottom */
   padding: 12px;
   border: 1px solid var(--glass-edge);
   border-radius: 12px;
   background: var(--glass);
   text-align: center;
 }
-.set-col-thumb { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: var(--bone-deep); }
-.set-col-name { font-family: 'Playfair Display', serif; font-size: 14px; color: var(--ink); margin: 10px 0; }
-.set-col-sizes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+/* contain (not cover) so the whole garment shows — the jacket and the tall jean
+   read at a consistent size inside equal boxes instead of being cropped unevenly */
+.set-col-thumb { width: 100%; height: 150px; object-fit: contain; border-radius: 8px; background: var(--bone-deep); }
+/* reserve two lines so a name that wraps ("Chaqueta Negra") and one that doesn't
+   ("Jean Negro") leave the size row at the same height across both columns */
+.set-col-name {
+  font-family: 'Playfair Display', serif; font-size: 14px; color: var(--ink);
+  margin: 10px 0; min-height: 2.8em;
+  display: flex; align-items: center; justify-content: center;
+}
+.set-col-sizes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: auto; }
 .set-col.need-size .set-col-sizes { animation: setShake 0.4s var(--ease); }
 .set-col.need-size .size-chip { border-color: var(--pending); }
 .set-price-line { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 10px; }
