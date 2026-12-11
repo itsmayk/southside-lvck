@@ -4,7 +4,7 @@
   "_setsComment": "A 'set' is the jacket + jean of one colorway. When both members are in the cart, setDiscountPct comes off the two garments (applied in the cart drawer AND recomputed server-side in api/checkout.js, so what Bold charges matches).",
   "setDiscountPct": 13,
   "_holidayComment": "Christmas promo: holidayDiscountPct comes off EVERY garment's price (shown AND charged by Bold). While > 0 the set discount is paused so they don't stack. Set to 0 to end the promo.",
-  "holidayDiscountPct": 0,
+  "holidayDiscountPct": 30,
   "sets": [
     { "id": "hueso", "members": ["boxi-fit", "jean-lxc"] },
     { "id": "negro", "members": ["chaqueta-negra", "jean-negro"] }
@@ -85,7 +85,7 @@
         "en": "Black denim, relaxed cut",
         "pt": "Denim preto, corte solto"
       },
-      "priceCOP": 1000,
+      "priceCOP": 210000,
       "priceCOPPost": 280000,
       "photos": [
         { "src": "photos/jean-negro-back.png", "alt": { "es": "SS Jean Negro, vista de espalda", "en": "SS Black Jean, back view", "pt": "SS Jean Preto, vista de costas" } }
