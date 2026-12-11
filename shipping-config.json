@@ -19,10 +19,12 @@
   "parcelDefaults": { "weightKg": 0.7, "lengthCm": 32, "widthCm": 26, "heightCm": 8 },
 
   "domestic": {
-    "_comment": "Colombia. collect:true abre un paso corto (Nombre + Ciudad + WhatsApp) antes de Bold; flatCOP se suma al total. La dirección completa se confirma por otra vía después.",
+    "_comment": "Colombia. collect:true abre el paso de Datos de Contacto y Entrega antes de Bold. El envío se cobra por DEPARTAMENTO con tarifas Interrapidísimo: byDepartment[DEPARTAMENTO] si existe, si no flatCOP. RELLENA byDepartment con las tarifas reales (ej: \"Bogotá D.C.\": 12000). flatCOP es la tarifa por defecto/interina. freeShipping:true lo pondría gratis (promo, hoy apagado).",
     "collect": true,
+    "freeShipping": false,
     "flatCOP": 8000,
-    "fields": ["name", "city", "whatsapp"],
+    "byDepartment": {},
+    "fields": ["name", "email", "phone", "department", "city", "address", "notes"],
     "label": { "es": "Envío nacional", "en": "Domestic shipping", "pt": "Envio nacional" }
   },
 

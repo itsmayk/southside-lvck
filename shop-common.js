@@ -221,6 +221,8 @@
       "dom.note": "La dirección exacta la completas después del pago en Bold.",
       "prod.ship.eta": "3–8 días hábiles",
       "prod.ship.calc": "Envío calculado al finalizar la compra",
+      "ship.free": "Gratis",
+      "prod.ship.freeNote": "Envío gratis a toda Colombia durante diciembre.",
 
       "cart.title": "Tu carrito",
       "cart.open": "Abrir el carrito",
@@ -399,6 +401,8 @@
       "dom.note": "You'll complete the exact address after paying in Bold.",
       "prod.ship.eta": "3–8 business days",
       "prod.ship.calc": "Shipping calculated at checkout",
+      "ship.free": "Free",
+      "prod.ship.freeNote": "Free shipping across Colombia through December.",
 
       "cart.title": "Your cart",
       "cart.open": "Open cart",
@@ -577,6 +581,8 @@
       "dom.note": "O endereço exato você completa após o pagamento no Bold.",
       "prod.ship.eta": "3–8 dias úteis",
       "prod.ship.calc": "Frete calculado no checkout",
+      "ship.free": "Grátis",
+      "prod.ship.freeNote": "Frete grátis para toda a Colômbia em dezembro.",
 
       "cart.title": "Seu carrinho",
       "cart.open": "Abrir o carrinho",
@@ -1438,7 +1444,11 @@
   function cartShipCost(cc) {
     if (!cartShip) return { served: false };
     cc = String(cc || "CO").toUpperCase();
-    if (cc === "CO") return { served: true, kind: "CO", shipCOP: Number(cartShip.domestic && cartShip.domestic.flatCOP) || 0 };
+    if (cc === "CO") {
+      var flatCo = Number(cartShip.domestic && cartShip.domestic.flatCOP) || 0;
+      var freeCo = !!(cartShip.domestic && cartShip.domestic.freeShipping) || flatCo === 0;
+      return { served: true, kind: "CO", shipCOP: freeCo ? 0 : flatCo, free: freeCo };
+    }
     var z = cartZoneFor(cc);
     if (z && z.flatUSD != null) return { served: true, kind: "USD", shipUSD: Number(z.flatUSD) };
     return { served: false };
@@ -1662,7 +1672,7 @@
     domRowCart(totals, t("cart.subtotal", lang), money(subCOP, lang));
     if (discountCOP) domRowCart(totals, t("set.discountLbl", lang), "−" + money(discountCOP, lang), false, "cart-row-discount");
     if (shipCOPval != null) {
-      domRowCart(totals, t("ship.shippingLbl", lang), money(shipCOPval, lang));
+      domRowCart(totals, t("ship.shippingLbl", lang), info.free ? t("ship.free", lang) : money(shipCOPval, lang));
       domRowCart(totals, t("ship.totalLbl", lang), money(subCOP - discountCOP + shipCOPval, lang), true);
     } else {
       domRowCart(totals, t("ship.shippingLbl", lang), t("prod.ship.calc", lang));

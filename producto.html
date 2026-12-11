@@ -79,15 +79,14 @@
     .product .gallery { max-width: 72%; margin-inline: auto; }
   }
 
-  /* ---------- gallery ---------- */
+  /* ---------- gallery: front/back flip (same as the shop selector) ---------- */
   .stage {
     position: relative;
     aspect-ratio: 4 / 5;
     background: transparent;        /* transparent cutouts float on the page */
-    overflow: hidden;
     touch-action: pan-y;
     border-radius: clamp(14px, 2.5vw, 22px);
-    border: 1px solid transparent;
+    perspective: 1400px;            /* 3D space for the flip */
   }
   /* theme-aware base glow so the floating garment pops: a luminous pool on dark,
      a soft shadow pool on light. Sits behind the photo, pooled near the base. */
@@ -99,76 +98,55 @@
   :root[data-theme="dark"] .stage::before {
     background: radial-gradient(60% 46% at 50% 76%, rgba(255,255,255,0.16), transparent 72%);
   }
-  /* trim only the main photo a touch on desktop; thumbnails keep their size.
-     (on mobile the image is already reduced by the gallery cap, so leave it.) */
   @media (min-width: 861px) { .stage { max-width: 84%; } }
-  .stage img {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;            /* show the whole floating cutout, no crop */
-    opacity: 0;
-    transition: opacity 0.7s var(--ease), transform 0.5s var(--ease);
-  }
-  /* soft contact shadow hugging the cutout — grounds the floating piece per theme */
-  .stage img.on { opacity: 1; filter: drop-shadow(0 18px 22px rgba(10,10,10,0.20)); }
-  :root[data-theme="dark"] .stage img.on { filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5)); }
 
-  /* 360° spin */
-  .spin-toggle {
-    position: absolute; z-index: 6; right: 10px; bottom: 10px;
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 7px 13px 7px 10px;
-    border: 1px solid var(--glass-edge); border-radius: 999px;
-    background: var(--glass-strong);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
-    color: var(--ink); font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.1em;
-    cursor: pointer; transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+  /* inner wrapper is the hover target so the ↻ button (a sibling, over the stage)
+     never re-triggers the hover-flip the way it would if it lived inside it */
+  .stage-inner { position: absolute; inset: 0; z-index: 1; transform-style: preserve-3d; }
+  /* the flip card: front = photos[0], back = photos[1]; .flipped turns it */
+  .p-flip {
+    position: absolute; inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.6s var(--ease);
   }
-  .spin-toggle:hover { border-color: var(--ink); transform: translateY(-1px); }
-  .spin-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-  .spin-toggle.loading { opacity: 0.55; pointer-events: none; }
-  .stage.spinning .spin-toggle { background: var(--ink); color: var(--bone); border-color: var(--ink); }
-  .stage.spinning { cursor: ew-resize; }
-  .spin-frame {
-    position: absolute; inset: 0; z-index: 4; display: none;
+  .p-flip.flipped { transform: rotateY(180deg); }
+  .p-face {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .p-face.back { transform: rotateY(180deg); }
+  .p-face img {
     width: 100%; height: 100%; object-fit: contain;
-    background: var(--bone-deep);
-    cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+    filter: drop-shadow(0 18px 22px rgba(10,10,10,0.20));
   }
-
-  /* receiving end of the shop→product shared-element morph: the visible photo
-     carries the same transition name as the centred coverflow garment, so the
-     browser grows one into the other. Only the .on image is named (unique). */
+  :root[data-theme="dark"] .p-face img { filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5)); }
+  /* desktop: hover reveals the other face, like the selector */
+  @media (hover: hover) {
+    .stage-inner:hover .p-flip:not(.flipped) { transform: rotateY(180deg); }
+    .stage-inner:hover .p-flip.flipped { transform: rotateY(0deg); }
+  }
+  /* receiving end of the shop→product shared-element morph: the FRONT face
+     carries the same transition name as the centred coverflow garment */
   @media (prefers-reduced-motion: no-preference) {
-    .stage img.on { view-transition-name: ss-hero; }
+    .p-face.front img { view-transition-name: ss-hero; }
   }
-  /* the pointer becomes a loupe: the image scales around wherever it sits */
-  .stage.zoom img.on { transform: scale(1.6); transition: transform 0.15s linear, opacity 0.7s var(--ease); }
+  @media (prefers-reduced-motion: reduce) { .p-flip { transition: none; } }
 
-  .thumbs {
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
+  /* ↻ flip control — glass pill, same language as the selector's */
+  .p-flip-btn {
+    position: absolute; z-index: 6; right: 10px; bottom: 10px;
+    width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1px solid var(--glass-edge); background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: var(--ink); cursor: pointer;
+    transition: transform 0.25s var(--ease), background 0.25s var(--ease), border-color 0.25s var(--ease);
   }
-  .thumbs button {
-    flex: 0 0 auto;
-    width: 74px;
-    aspect-ratio: 4 / 5;
-    padding: 0;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: var(--bone-deep);
-    cursor: pointer;
-    overflow: hidden;
-    opacity: 0.55;
-    transition: opacity 0.3s var(--ease), border-color 0.3s var(--ease);
-  }
-  .thumbs button img { width: 100%; height: 100%; object-fit: cover; }
-  .thumbs button.on,
-  .thumbs button:hover { opacity: 1; border-color: var(--ink); }
+  .p-flip-btn:hover { transform: scale(1.1); border-color: var(--ink); }
+  .p-flip-btn.on { border-color: color-mix(in srgb, var(--ink) 34%, transparent); }
+  .p-flip-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease); }
+  .p-flip-btn.on svg { transform: rotate(180deg); }
 
   .zoom-note {
     margin-top: 10px;
@@ -666,72 +644,67 @@
   function buildGallery() {
     var col = el("div", "gallery");
     var stage = el("div", "stage");
-    var thumbs = el("div", "thumbs");
     var lang = LVCK.getLang() || "es";
+    var photos = product.photos || [];
 
-    product.photos.forEach(function (photo, i) {
-      var img = new Image();
-      img.src = photo.src;
-      img.alt = photo.alt[lang] || photo.alt.es;
-      img.dataset.i = i;
-      img.loading = i === 0 ? "eager" : "lazy";
-      if (i === 0) img.classList.add("on");
-      stage.appendChild(img);
+    var flip = el("div", "p-flip");
+    var fbtn = null;
 
-      var tb = el("button");
-      tb.type = "button";
-      tb.dataset.i = i;
-      if (i === 0) tb.classList.add("on");
-      var ti = new Image();
-      ti.src = photo.src;
-      ti.alt = "";
-      ti.loading = "lazy";
-      tb.appendChild(ti);
-      tb.addEventListener("click", function () { show(i); });
-      thumbs.appendChild(tb);
-    });
-
-    var index = 0;
-    function show(next) {
-      index = (next + product.photos.length) % product.photos.length;
-      stage.querySelectorAll("img").forEach(function (img) {
-        img.classList.toggle("on", Number(img.dataset.i) === index);
-      });
-      thumbs.querySelectorAll("button").forEach(function (b) {
-        b.classList.toggle("on", Number(b.dataset.i) === index);
-      });
+    function setFlipped(on) {
+      flip.classList.toggle("flipped", on);
+      if (fbtn) fbtn.classList.toggle("on", on);
     }
 
-    /* Loupe: scale the active image and move its origin with the pointer, so
-       the visitor can actually inspect the print and the stitching — the one
-       thing a photo can't do that a fitting room can. Skipped on touch, where
-       the same gesture means "swipe". */
-    stage.addEventListener("mouseenter", function () { if (!stage.classList.contains("spinning")) stage.classList.add("zoom"); });
-    stage.addEventListener("mouseleave", function () {
-      stage.classList.remove("zoom");
-      stage.querySelectorAll("img").forEach(function (img) { img.style.transformOrigin = "center"; });
-    });
-    stage.addEventListener("mousemove", function (e) {
-      if (stage.classList.contains("spinning")) return;
-      var r = stage.getBoundingClientRect();
-      var x = ((e.clientX - r.left) / r.width) * 100;
-      var y = ((e.clientY - r.top) / r.height) * 100;
-      var on = stage.querySelector("img.on");
-      if (on) on.style.transformOrigin = x + "% " + y + "%";
-    });
+    // front face (photos[0]) — also the shop→product shared-element morph target
+    var front = el("div", "p-face front");
+    var fimg = new Image();
+    fimg.src = photos[0].src;
+    fimg.alt = photos[0].alt[lang] || photos[0].alt.es;
+    fimg.draggable = false;
+    fimg.loading = "eager";
+    front.appendChild(fimg);
+    flip.appendChild(front);
 
-    var startX = null;
-    stage.addEventListener("touchstart", function (e) { if (!stage.classList.contains("spinning")) startX = e.touches[0].clientX; }, { passive: true });
-    stage.addEventListener("touchend", function (e) {
-      if (startX === null || stage.classList.contains("spinning")) { startX = null; return; }
-      var dx = e.changedTouches[0].clientX - startX;
-      startX = null;
-      if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
-    }, { passive: true });
+    // back face (photos[1]) when present
+    var hasBack = photos.length > 1;
+    if (hasBack) {
+      var back = el("div", "p-face back");
+      var bimg = new Image();
+      bimg.src = photos[1].src;
+      bimg.alt = photos[1].alt[lang] || photos[1].alt.es;
+      bimg.draggable = false;
+      bimg.loading = "lazy";
+      back.appendChild(bimg);
+      flip.appendChild(back);
+    }
+    var inner = el("div", "stage-inner");
+    inner.appendChild(flip);
+    stage.appendChild(inner);
 
-    wireSpin(stage);
+    if (hasBack) {
+      // ↻ turn-around control (same idea as the selector's flip button)
+      fbtn = el("button", "p-flip-btn");
+      fbtn.type = "button";
+      fbtn.setAttribute("aria-label", "Girar la prenda");
+      fbtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>';
+      fbtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setFlipped(!flip.classList.contains("flipped"));
+      });
+      stage.appendChild(fbtn);
+
+      // swipe flips on touch (hover handles desktop via CSS)
+      var startX = null;
+      stage.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener("touchend", function (e) {
+        if (startX === null) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 40) setFlipped(!flip.classList.contains("flipped"));
+      }, { passive: true });
+    }
+
     col.appendChild(stage);
-    if (product.photos.length > 1) col.appendChild(thumbs);
 
     var note = el("div", "zoom-note");
     note.setAttribute("data-i18n", "shop.swipeHint");
@@ -1338,7 +1311,12 @@
     if (cc === "CO") {
       // charge currency is COP (Bold); the shipping is a literal flat, not rounded
       var flat = Number(shipCfg.domestic && shipCfg.domestic.flatCOP) || 0;
-      return { served: true, kind: "CO", shipCOP: flat, costStr: LVCK.fmtCOP(flat, lang), etaStr: LVCK.t("prod.ship.eta", lang), whatsapp: true };
+      var free = !!(shipCfg.domestic && shipCfg.domestic.freeShipping) || flat === 0;
+      return { served: true, kind: "CO", shipCOP: free ? 0 : flat, free: free,
+               costStr: free ? LVCK.t("ship.free", lang) : LVCK.fmtCOP(flat, lang),
+               etaStr: LVCK.t("prod.ship.eta", lang),
+               freeNote: free ? LVCK.t("prod.ship.freeNote", lang) : null,
+               whatsapp: true };
     }
     var z = zoneForCountry(cc);
     if (z && z.flatUSD != null) {
@@ -1386,6 +1364,7 @@
         main.appendChild(bb);
         fact.appendChild(main);
         if (info.etaStr) fact.appendChild(el("span", "ship-fact-eta", info.etaStr));
+        if (info.freeNote) fact.appendChild(el("span", "ship-fact-note", info.freeNote));
         if (info.whatsapp) fact.appendChild(el("span", "ship-fact-note", LVCK.t("dom.note", lang)));
         if (info.noteStr) fact.appendChild(el("span", "ship-fact-note", info.noteStr));
       } else {
@@ -1634,11 +1613,11 @@
       var prodCOP = LVCK.copFromUsd ? LVCK.copFromUsd(usd) : null;
       if (prodCOP != null) {
         domRow(box, "dom.product", LVCK.fmtCOP(prodCOP, lang));
-        domRow(box, "ship.shippingLbl", LVCK.fmtCOP(info.shipCOP, lang));
+        domRow(box, "ship.shippingLbl", info.free ? LVCK.t("ship.free", lang) : LVCK.fmtCOP(info.shipCOP, lang));
         domRow(box, "ship.totalLbl", LVCK.fmtCOP(prodCOP + info.shipCOP, lang), true);
       } else {
         // rates not loaded yet — still show the flat shipping line
-        domRow(box, "ship.shippingLbl", LVCK.fmtCOP(info.shipCOP, lang));
+        domRow(box, "ship.shippingLbl", info.free ? LVCK.t("ship.free", lang) : LVCK.fmtCOP(info.shipCOP, lang));
       }
     } else if (info.kind === "USD") {
       domRow(box, "dom.product", LVCK.money(usd, lang));
