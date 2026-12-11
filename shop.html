@@ -42,6 +42,9 @@
       var m = document.querySelector('meta[name="theme-color"]');
       if (m) m.setAttribute("content", t === "dark" ? "#232320" : "#F5F5F0");
     } catch (e) {}
+    /* header mark starts hidden while the centered loader shows, so they never
+       look "doubled"; the shop script reveals it once the rack is built. */
+    try { document.documentElement.classList.add("rack-loading"); } catch (e) {}
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -372,6 +375,23 @@
     .sel-skeleton .sk-logo { animation: none; opacity: 0.5; }
   }
 
+  /* ---------- loader → header crossfade ----------
+     While the centered loader shows, the header mark is hidden and blurred, so
+     the two logos never appear doubled. When the rack is built the header mark
+     fades in and sharpens from a blur, while the loader blurs and fades out. */
+  .site-head .mark img { transition: opacity 0.6s var(--ease), filter 0.6s var(--ease); }
+  .rack-loading .site-head .mark img {
+    opacity: 0;
+    filter: invert(var(--logo-invert)) blur(7px);
+  }
+  .sel-skeleton.leaving { position: absolute; inset: 0; pointer-events: none; }
+  .sel-skeleton.leaving .sk-logo {
+    animation: none;
+    opacity: 0;
+    filter: invert(var(--logo-invert)) blur(9px);
+    transition: opacity 0.5s var(--ease), filter 0.5s var(--ease);
+  }
+
   /* shown in place of the rack if shop-config.json can't load */
   .missing {
     max-width: 640px; margin: 0 auto; padding: 0 24px;
@@ -514,8 +534,11 @@
     shopSets = config.sets || [];
     N = products.length;
 
-    var sk = section.querySelector(".sel-skeleton");   // drop the loading placeholder
-    if (sk) sk.remove();
+    // crossfade: blur+fade the loader out while the header mark fades in; the
+    // overlay is absolute so the rack can build underneath without a jump.
+    var sk = section.querySelector(".sel-skeleton");
+    if (sk) { sk.classList.add("leaving"); setTimeout(function () { sk.remove(); }, 540); }
+    document.documentElement.classList.remove("rack-loading");
 
     stage = document.createElement("div");
     stage.className = "sel-stage";
@@ -813,6 +836,7 @@
   // rack (mirrors producto.html's renderMissing). Reset the selector's pinned
   // height/pull-up so the message sits normally.
   function renderMissing() {
+    document.documentElement.classList.remove("rack-loading");
     section.style.height = "auto";
     section.style.marginTop = "14vh";
     section.style.overflow = "visible";
