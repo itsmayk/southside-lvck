@@ -22,6 +22,7 @@
       "priceCOP": 220000,
       "priceCOPPost": 340000,
       "photos": [
+        { "src": "photos/boxi-fit-front.png", "alt": { "es": "SS Chaqueta Hueso, vista de frente", "en": "SS Bone Jacket, front view", "pt": "SS Jaqueta Osso, vista de frente" } },
         { "src": "photos/boxi-fit-back.png", "alt": { "es": "SS Chaqueta Hueso, vista de espalda", "en": "SS Bone Jacket, back view", "pt": "SS Jaqueta Osso, vista de costas" } }
       ],
       "sizes": [
@@ -44,6 +45,7 @@
       "priceCOP": 189000,
       "priceCOPPost": 280000,
       "photos": [
+        { "src": "photos/jean-lxc-front.png", "alt": { "es": "SS Jean Hueso, vista de frente", "en": "SS Bone Jean, front view", "pt": "SS Jean Osso, vista de frente" } },
         { "src": "photos/jean-lxc-back.png", "alt": { "es": "SS Jean Hueso, vista de espalda", "en": "SS Bone Jean, back view", "pt": "SS Jean Osso, vista de costas" } }
       ],
       "sizes": [
@@ -66,6 +68,7 @@
       "priceCOP": 220000,
       "priceCOPPost": 340000,
       "photos": [
+        { "src": "photos/chaqueta-negra-front.png", "alt": { "es": "SS Chaqueta Negra, vista de frente", "en": "SS Black Jacket, front view", "pt": "SS Jaqueta Preta, vista de frente" } },
         { "src": "photos/chaqueta-negra-back.png", "alt": { "es": "SS Chaqueta Negra, vista de espalda", "en": "SS Black Jacket, back view", "pt": "SS Jaqueta Preta, vista de costas" } }
       ],
       "sizes": [
@@ -88,6 +91,7 @@
       "priceCOP": 189000,
       "priceCOPPost": 280000,
       "photos": [
+        { "src": "photos/jean-negro-front.png", "alt": { "es": "SS Jean Negro, vista de frente", "en": "SS Black Jean, front view", "pt": "SS Jean Preto, vista de frente" } },
         { "src": "photos/jean-negro-back.png", "alt": { "es": "SS Jean Negro, vista de espalda", "en": "SS Black Jean, back view", "pt": "SS Jean Preto, vista de costas" } }
       ],
       "sizes": [

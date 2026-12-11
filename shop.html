@@ -172,6 +172,7 @@
     position: relative; height: 100%;
     display: flex; align-items: flex-end; justify-content: center;
     transition: transform 0.14s var(--ease);   /* 3D tilt toward the cursor */
+    transform-style: preserve-3d;   /* keep the cursor-tilt and the flip in one 3D space */
   }
   .sel-obj img {
     height: 100%; width: auto; max-width: 100%; object-fit: contain;
@@ -179,6 +180,29 @@
        soft contact shadow; the ambient .sel-glow behind (colour per piece) makes it
        pop on dark, and the ::after pool grounds it. */
     filter: drop-shadow(0 24px 28px var(--sel-contact));
+  }
+
+  /* ---- front/back flip: the garment turns to reveal its other side ----
+     Two faces share one 3D box. Default shows the FRONT. On desktop it flips on
+     hover; everywhere the ↻ control toggles a persistent .flipped. The hover rule
+     is :not(.flipped) so the button and the hover never fight into a double turn. */
+  .ss-flip {
+    position: relative; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.6s var(--ease);
+  }
+  /* the front is a bare <img> so it sizes by aspect ratio and gives .ss-flip its
+     width (a wrapper div would collapse that); the back overlays it, absolute. */
+  .ss-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  img.ss-face.front { display: block; }
+  .ss-face.back {
+    position: absolute; inset: 0;
+    display: flex; align-items: flex-end; justify-content: center;
+    transform: rotateY(180deg);
+  }
+  .ss-flip.flipped { transform: rotateY(180deg); }
+  @media (hover: hover) {
+    .sel-item.center .sel-obj:hover .ss-flip:not(.no-back):not(.flipped) { transform: rotateY(180deg); }
   }
   .sel-item.center .sel-obj { animation: selBob 3.6s var(--ease-loop) infinite; }
   @keyframes selBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
@@ -189,7 +213,7 @@
      instead of a plain page swap. Only the centre gets the name (it must be
      unique per page, and only one .center exists at a time). Motion-safe only. */
   @media (prefers-reduced-motion: no-preference) {
-    .sel-item.center .sel-obj img { view-transition-name: ss-hero; }
+    .sel-item.center .sel-obj img.ss-face.front { view-transition-name: ss-hero; }
   }
 
   .sel-item::after {
@@ -220,6 +244,27 @@
   .sel-arrow svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.2; }
   @keyframes selNudgeL { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
   @keyframes selNudgeR { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+
+  /* ↻ flip control — a glass pill at the lower right of the rack that turns the
+     centred garment around. Works on touch and desktop alike (hover handles
+     desktop too). Revealed with the rest of the rack. */
+  .ss-flip-btn {
+    position: absolute; z-index: 22;
+    right: clamp(8px, 4vw, 48px); bottom: 14%;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--glass); border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    color: var(--ink); cursor: pointer;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s var(--ease), transform 0.25s var(--ease), background 0.25s var(--ease);
+  }
+  .shop-selector.in .ss-flip-btn { opacity: 0.45; pointer-events: auto; }
+  .ss-flip-btn:hover { opacity: 1; transform: scale(1.1); background: color-mix(in srgb, var(--ink) 8%, var(--glass)); }
+  .ss-flip-btn.on { opacity: 1; color: var(--ink); border-color: color-mix(in srgb, var(--ink) 34%, transparent); }
+  .ss-flip-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease); }
+  .ss-flip-btn.on svg { transform: rotate(180deg); }
+  @media (max-width: 560px) { .ss-flip-btn { width: 40px; height: 40px; bottom: 12%; } }
 
   /* The whole rack — garments (.sel-slot), arrows, dots and readout — fades in
      together with .in, so you never see the controls floating without photos. */
@@ -308,6 +353,7 @@
   @media (prefers-reduced-motion: reduce) {
     .sel-item.center .sel-obj, .sel-item.center::after, .sel-arrow { animation: none !important; }
     .shop-selector.in .sel-slot { transition: none; }
+    .ss-flip, .ss-flip-btn svg { transition: none; }
   }
 
   /* ---------- how to buy ----------
@@ -524,7 +570,7 @@
    centred piece or its CTA opens that product's page to pick a size and pay. */
 (function () {
   var section = document.getElementById("shop-selector");
-  var stage, rail, readout, nameEl, priceEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl;
+  var stage, rail, readout, nameEl, priceEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl, flipBtn;
   var audioCtx = null, soundOff = false;
   try { soundOff = localStorage.getItem("ss-sound") === "off"; } catch (e) {}
   var products = [];
@@ -592,6 +638,18 @@
     next.addEventListener("click", function () { step(1); });
     stage.appendChild(prev);
     stage.appendChild(next);
+
+    // ↻ turn-around control: flips the centred garment front↔back. stopPropagation
+    // so it never bubbles to the item (which would open the product or step).
+    flipBtn = document.createElement("button");
+    flipBtn.type = "button";
+    flipBtn.className = "ss-flip-btn";
+    flipBtn.setAttribute("aria-label", "Girar la prenda");
+    flipBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M20.5 12a8.5 8.5 0 0 1-14 6.4"/><path d="M3.5 12a8.5 8.5 0 0 1 14-6.4"/>' +
+      '<path d="M17 2.5V6h-3.5"/><path d="M7 21.5V18h3.5"/></svg>';
+    flipBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleFlip(); });
+    stage.appendChild(flipBtn);
     wireTilt(stage);
 
     readout = document.createElement("div");
@@ -650,12 +708,33 @@
 
       var obj = document.createElement("div");
       obj.className = "sel-obj";
-      var img = document.createElement("img");
-      img.src = p.photos[0].src;
-      img.alt = p.photos[0].alt[LVCK.getLang() || "es"] || p.photos[0].alt.es;
-      img.loading = "eager";   // only four; load them all up front so none lags in
-      img.draggable = false;
-      obj.appendChild(img);
+      // Flip card: photos[0] is the front (default), photos[1] the back. One
+      // garment may ship without a back — then there's nothing to turn to.
+      var lang0 = LVCK.getLang() || "es";
+      function faceImg(photo) {
+        var im = document.createElement("img");
+        im.src = photo.src;
+        im.alt = (photo.alt && (photo.alt[lang0] || photo.alt.es)) || "";
+        im.loading = "eager";   // only a handful; load up front so none lags in
+        im.draggable = false;
+        return im;
+      }
+      var flip = document.createElement("div");
+      flip.className = "ss-flip";
+      var front = faceImg(p.photos[0]);
+      front.className = "ss-face front";   // bare <img>; sizes the flip box
+      flip.appendChild(front);
+      if (p.photos[1]) {
+        var backFace = document.createElement("div");
+        backFace.className = "ss-face back";
+        var backImg = faceImg(p.photos[1]);
+        backImg.loading = "lazy";   // only seen on flip — don't delay first paint
+        backFace.appendChild(backImg);
+        flip.appendChild(backFace);
+      } else {
+        flip.classList.add("no-back");
+      }
+      obj.appendChild(flip);
       item.appendChild(obj);
       slot.appendChild(item);
       rail.appendChild(slot);
@@ -705,9 +784,17 @@
       var objEl = item.querySelector(".sel-obj");
       if (off === 0) centerObj = objEl;
       else if (objEl) objEl.style.transform = "";   // clear stale tilt off-centre
+      var flEl = item.querySelector(".ss-flip");
+      if (flEl) flEl.classList.remove("flipped");   // every (re)layout starts on the front
     });
     if (glowEl) glowEl.style.color = products[current].accent || "";
     Array.prototype.forEach.call(dotsWrap.children, function (d, i) { d.classList.toggle("on", i === current); });
+    if (flipBtn) {                                  // the ↻ control only makes sense with a back
+      var cFlip = centerObj && centerObj.querySelector(".ss-flip");
+      var hasBack = !!cFlip && !cFlip.classList.contains("no-back");
+      flipBtn.classList.remove("on");
+      flipBtn.style.display = hasBack ? "" : "none";
+    }
   }
 
   // animate=true only on a real garment change (swap fade + name slam); a plain
@@ -757,6 +844,15 @@
 
   function select(i) { current = ((i % N) + N) % N; layout(); updateReadout(true); playWhoosh(); speculateCenter(); }
   function step(dir) { select(current + dir); }
+
+  // turn the centred garment around (front↔back); keeps the ↻ button state in sync
+  function toggleFlip() {
+    if (!centerObj) return;
+    var fl = centerObj.querySelector(".ss-flip");
+    if (!fl || fl.classList.contains("no-back")) return;
+    var now = fl.classList.toggle("flipped");
+    if (flipBtn) flipBtn.classList.toggle("on", now);
+  }
 
   /* Speculation Rules: prerender the product page of the garment you've SETTLED
      on, so tapping the centred photo opens instantly. The tap is JS (not an
