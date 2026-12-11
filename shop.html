@@ -144,8 +144,13 @@
      void above it. Shorten the stage to cut that void, and bump the scale back up
      a touch so the piece keeps the same (reduced) size — just less dead space. */
   @media (min-width: 861px) {
-    .sel-stage { height: min(60vh, 500px); }
+    /* keep the whole rack — garment, name, price, VER and the set chip — above
+       the fold: a smaller top gap and a shorter stage lift everything up so the
+       set chip is visible at first glance. */
+    .shop-selector { margin-top: clamp(10px, 1.8vh, 24px); }
+    .sel-stage { height: min(48vh, 440px); }
     .sel-slot { transform: scale(0.96); }
+    .sel-readout { margin-top: clamp(4px, 1vh, 14px); }
     /* text a touch smaller on desktop so the (bigger) garment leads */
     .sel-readout .name { font-size: 18px; }
     .sel-readout .price { font-size: 14px; }
