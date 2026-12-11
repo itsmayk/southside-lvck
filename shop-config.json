@@ -2,7 +2,7 @@
   "_comment": "Prices are defined in COP (base currency — Colombia is the primary market). postLaunch:false shows the launch price (priceCOP); flip to true to switch to priceCOPPost. Bold charges priceCOP exactly. Every other currency (incl. USD) is a live-rate reference derived from the COP price and charm-rounded for display.",
   "postLaunch": false,
   "_setsComment": "A 'set' is the jacket + jean of one colorway. When both members are in the cart, setDiscountPct comes off the two garments (applied in the cart drawer AND recomputed server-side in api/checkout.js, so what Bold charges matches).",
-  "setDiscountPct": 13,
+  "setDiscountPct": 10,
   "_holidayComment": "Christmas promo: holidayDiscountPct comes off EVERY garment's price (shown AND charged by Bold). While > 0 the set discount is paused so they don't stack. Set to 0 to end the promo.",
   "holidayDiscountPct": 0,
   "sets": [
@@ -19,7 +19,7 @@
         "en": "Boxy cut, bone tone",
         "pt": "Corte quadrado, tom osso"
       },
-      "priceCOP": 250000,
+      "priceCOP": 220000,
       "priceCOPPost": 340000,
       "photos": [
         { "src": "photos/boxi-fit-back.png", "alt": { "es": "SS Chaqueta Hueso, vista de espalda", "en": "SS Bone Jacket, back view", "pt": "SS Jaqueta Osso, vista de costas" } }
@@ -41,7 +41,7 @@
         "en": "Light denim, relaxed cut",
         "pt": "Denim claro, corte solto"
       },
-      "priceCOP": 210000,
+      "priceCOP": 189000,
       "priceCOPPost": 280000,
       "photos": [
         { "src": "photos/jean-lxc-back.png", "alt": { "es": "SS Jean Hueso, vista de espalda", "en": "SS Bone Jean, back view", "pt": "SS Jean Osso, vista de costas" } }
@@ -63,7 +63,7 @@
         "en": "Boxy cut, black",
         "pt": "Corte quadrado, preto"
       },
-      "priceCOP": 250000,
+      "priceCOP": 220000,
       "priceCOPPost": 340000,
       "photos": [
         { "src": "photos/chaqueta-negra-back.png", "alt": { "es": "SS Chaqueta Negra, vista de espalda", "en": "SS Black Jacket, back view", "pt": "SS Jaqueta Preta, vista de costas" } }
