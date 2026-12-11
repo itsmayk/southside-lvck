@@ -1614,32 +1614,14 @@ html.cart-open { overflow: hidden; }
 .cart-drawer .cart-confirm:hover { filter: brightness(1.12); }
 .cart-drawer .cart-confirm.is-disabled { opacity: 0.55; pointer-events: none; }
 
-/* the short shipping-details step shown in the drawer BEFORE paying (domestic.collect) */
-.cart-dom-title {
-  font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.12em;
-  font-size: 14px; margin: 0 0 4px; color: var(--ink);
+/* the "come back after paying" heads-up, boxed so it can't be missed */
+.cart-important {
+  margin: 12px 0 0; padding: 10px 13px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--glass));
+  color: var(--ink); font-size: 12px; line-height: 1.5; text-align: center;
 }
-.cart-dom-sub { margin: 0 0 14px; }
-.cart-field { display: block; margin-bottom: 12px; }
-.cart-field > span {
-  display: block; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--muted); margin-bottom: 5px;
-}
-.cart-field input {
-  width: 100%; padding: 12px 14px; border: 1px solid var(--glass-edge);
-  border-radius: 10px; background: var(--glass); color: var(--ink);
-  font-family: 'Times New Roman', Times, serif; font-size: 15px;
-  transition: border-color 0.2s var(--ease);
-}
-.cart-field input:focus { outline: none; border-color: var(--ink); }
-.cart-dom .cart-dom-pay { margin-top: 4px; }
-.cart-dom-back {
-  display: block; width: 100%; margin-top: 10px; padding: 6px;
-  background: none; border: none; color: var(--muted); cursor: pointer;
-  font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px;
-  transition: color 0.2s var(--ease);
-}
-.cart-dom-back:hover { color: var(--ink); }
 
 @media (max-width: 480px) {
   .cart-panel { width: 100vw; border-left: none; }

@@ -232,6 +232,7 @@
       "cart.subtotal": "Subtotal",
       "cart.checkout": "Finalizar compra",
       "cart.paynote": "Pago seguro con Bold.",
+      "cart.important": "IMPORTANTE: después de hacer tu pago, vuelve al sitio para completar tu pedido.",
       "cart.soon": "El pago se activa en el lanzamiento. Muy pronto.",
       "cart.soldout": "Una talla se agotó. La quitamos del carrito.",
       "cart.err": "No se pudo iniciar el pago. Intenta de nuevo.",
@@ -409,6 +410,7 @@
       "cart.subtotal": "Subtotal",
       "cart.checkout": "Checkout",
       "cart.paynote": "Secure payment with Bold.",
+      "cart.important": "IMPORTANT: after you pay, come back to the site to complete your order.",
       "cart.soon": "Checkout goes live at the drop. Very soon.",
       "cart.soldout": "A size just sold out. We removed it from your cart.",
       "cart.err": "Couldn't start the payment. Try again.",
@@ -586,6 +588,7 @@
       "cart.subtotal": "Subtotal",
       "cart.checkout": "Finalizar compra",
       "cart.paynote": "Pagamento seguro com Bold.",
+      "cart.important": "IMPORTANTE: após o pagamento, volte ao site para completar seu pedido.",
       "cart.soon": "O pagamento abre no lançamento. Em breve.",
       "cart.soldout": "Um tamanho esgotou. Removemos do carrinho.",
       "cart.err": "Não foi possível iniciar o pagamento. Tente de novo.",
@@ -1687,10 +1690,13 @@
     payBtn.type = "button";
     payBtn.className = "cart-confirm";
     payBtn.textContent = t("cart.checkout", lang);
-    payBtn.addEventListener("click", function () {
-      if (wantsDomStep()) openDomStep(); else cartCheckout();
-    });
+    payBtn.addEventListener("click", function () { cartCheckout(); });
     foot.appendChild(payBtn);
+
+    var imp = document.createElement("p");
+    imp.className = "cart-important";
+    imp.textContent = t("cart.important", lang);
+    foot.appendChild(imp);
 
     var note = document.createElement("p");
     note.className = "cart-note cart-paynote";
@@ -1698,100 +1704,17 @@
     foot.appendChild(note);
   }
 
-  // Does this storefront ask for a short shipping step before paying? (domestic.collect)
-  function wantsDomStep() {
-    return !!(cartShip && cartShip.domestic && cartShip.domestic.collect);
-  }
-
-  // The short "datos de envío" step shown in the drawer BEFORE Bold: name, city,
-  // WhatsApp (enough to dispatch; the exact address is confirmed over WhatsApp).
-  // On submit it hands the address to cartCheckout, which saves it with the order
-  // (api/checkout already accepts body.address). Values persist in localStorage so
-  // a returning buyer doesn't retype them.
-  function openDomStep() {
-    var foot = document.querySelector("#cart-drawer .cart-foot");
-    if (!foot) return;
-    var lang = getLang() || "es";
-    if (foot.querySelector(".cart-dom")) return;            // already open
-
-    var pb = foot.querySelector(".cart-confirm"); if (pb) pb.style.display = "none";
-    var pn = foot.querySelector(".cart-paynote"); if (pn) pn.style.display = "none";
-
-    var saved = {};
-    try { saved = JSON.parse(localStorage.getItem("ss-dom-address") || "{}") || {}; } catch (e) {}
-
-    function field(name, type, labelKey, val, ac) {
-      var wrap = document.createElement("label");
-      wrap.className = "cart-field";
-      var span = document.createElement("span"); span.textContent = t(labelKey, lang);
-      var input = document.createElement("input");
-      input.type = type; input.name = name; input.value = val || "";
-      if (ac) input.autocomplete = ac;
-      wrap.appendChild(span); wrap.appendChild(input);
-      return wrap;
-    }
-
-    var form = document.createElement("form");
-    form.className = "cart-dom";
-
-    var title = document.createElement("h3");
-    title.className = "cart-dom-title"; title.textContent = t("dom.title", lang);
-    var sub = document.createElement("p");
-    sub.className = "cart-note cart-dom-sub"; sub.textContent = t("dom.sub", lang);
-    form.appendChild(title); form.appendChild(sub);
-
-    form.appendChild(field("name", "text", "ship.name", saved.name, "name"));
-    form.appendChild(field("city", "text", "ship.city", saved.city, "address-level2"));
-    form.appendChild(field("whatsapp", "tel", "dom.whatsapp", saved.whatsapp, "tel"));
-
-    var warn = document.createElement("p");
-    warn.className = "cart-warn cart-dom-warn"; warn.hidden = true;
-    form.appendChild(warn);
-
-    var pay = document.createElement("button");
-    pay.type = "submit"; pay.className = "cart-confirm cart-dom-pay";
-    pay.textContent = t("ship.pay", lang);
-    form.appendChild(pay);
-
-    var back = document.createElement("button");
-    back.type = "button"; back.className = "cart-dom-back";
-    back.textContent = "← " + t("cart.title", lang);
-    back.addEventListener("click", function () { renderCart(); });
-    form.appendChild(back);
-
-    var note = document.createElement("p");
-    note.className = "cart-note cart-paynote"; note.textContent = t("cart.paynote", lang);
-    form.appendChild(note);
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var name = form.querySelector('[name="name"]').value.trim();
-      var city = form.querySelector('[name="city"]').value.trim();
-      var wa = form.querySelector('[name="whatsapp"]').value.trim();
-      if (!name || !city || wa.replace(/\D/g, "").length < 7) {
-        warn.hidden = false; warn.textContent = t("dom.incomplete", lang); return;
-      }
-      var address = { name: name, city: city, whatsapp: wa };
-      try { localStorage.setItem("ss-dom-address", JSON.stringify(address)); } catch (e2) {}
-      cartCheckout(address);
-    });
-
-    foot.appendChild(form);
-    var first = form.querySelector('[name="name"]'); if (first) first.focus();
-  }
-
-  // Mint one Bold link for the whole cart and go there. Colombia only for now
-  // (intl dormant), charged in COP. The short shipping step runs first (above), so
-  // the address rides along and is saved with the order. 503 (Bold not live yet)
-  // surfaces a friendly "opens at the drop" message.
+  // Mint one Bold link for the whole cart and go straight there. Colombia only for
+  // now (intl dormant), charged in COP; the buyer completes their order details
+  // after paying (back on the thank-you page). `address` is optional and normally
+  // omitted. 503 (Bold not live yet) surfaces a friendly "opens at the drop" note.
   function cartCheckout(address) {
     if (cartPaying) return;
     var foot = document.querySelector("#cart-drawer .cart-foot");
     if (!foot) return;
     var lang = getLang() || "es";
-    // when the shipping step is open, its own warn/button are the live ones
-    var warn = foot.querySelector(".cart-dom-warn") || foot.querySelector(".cart-warn");
-    var btn = foot.querySelector(".cart-dom-pay") || foot.querySelector(".cart-confirm");
+    var warn = foot.querySelector(".cart-warn");
+    var btn = foot.querySelector(".cart-confirm");
     if (warn) warn.hidden = true;
 
     var items = cartRead().map(function (i) { return { product: i.product, size: i.size }; });
