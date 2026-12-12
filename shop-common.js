@@ -234,6 +234,21 @@
       "cart.subtotal": "Subtotal",
       "cart.checkout": "Finalizar compra",
       "cart.paynote": "Pago seguro con Bold.",
+      "co.contact": "Datos de contacto",
+      "co.delivery": "Datos de entrega",
+      "co.name": "Nombre completo",
+      "co.email": "Correo electrónico",
+      "co.marketing": "Quiero recibir novedades y ofertas por correo.",
+      "co.phone": "Celular / WhatsApp",
+      "co.department": "Departamento",
+      "co.departmentPh": "Elige tu departamento",
+      "co.city": "Ciudad / Municipio",
+      "co.address": "Dirección",
+      "co.notes": "Indicaciones / barrio (opcional)",
+      "co.pay": "Ir a pagar",
+      "co.incomplete": "Completa nombre, departamento, ciudad y dirección.",
+      "co.badEmail": "Revisa tu correo electrónico.",
+      "co.badPhone": "Revisa tu número de celular.",
       "cart.important": "IMPORTANTE: después de hacer tu pago, vuelve al sitio para completar tu pedido.",
       "cart.soon": "El pago se activa en el lanzamiento. Muy pronto.",
       "cart.soldout": "Una talla se agotó. La quitamos del carrito.",
@@ -414,6 +429,21 @@
       "cart.subtotal": "Subtotal",
       "cart.checkout": "Checkout",
       "cart.paynote": "Secure payment with Bold.",
+      "co.contact": "Contact details",
+      "co.delivery": "Delivery details",
+      "co.name": "Full name",
+      "co.email": "Email",
+      "co.marketing": "Send me news and offers by email.",
+      "co.phone": "Mobile / WhatsApp",
+      "co.department": "Department / State",
+      "co.departmentPh": "Choose your department",
+      "co.city": "City / Municipality",
+      "co.address": "Address",
+      "co.notes": "Notes / neighborhood (optional)",
+      "co.pay": "Go to payment",
+      "co.incomplete": "Fill in name, department, city and address.",
+      "co.badEmail": "Check your email address.",
+      "co.badPhone": "Check your mobile number.",
       "cart.important": "IMPORTANT: after you pay, come back to the site to complete your order.",
       "cart.soon": "Checkout goes live at the drop. Very soon.",
       "cart.soldout": "A size just sold out. We removed it from your cart.",
@@ -594,6 +624,21 @@
       "cart.subtotal": "Subtotal",
       "cart.checkout": "Finalizar compra",
       "cart.paynote": "Pagamento seguro com Bold.",
+      "co.contact": "Dados de contato",
+      "co.delivery": "Dados de entrega",
+      "co.name": "Nome completo",
+      "co.email": "E-mail",
+      "co.marketing": "Quero receber novidades e ofertas por e-mail.",
+      "co.phone": "Celular / WhatsApp",
+      "co.department": "Departamento",
+      "co.departmentPh": "Escolha o departamento",
+      "co.city": "Cidade / Município",
+      "co.address": "Endereço",
+      "co.notes": "Indicações / bairro (opcional)",
+      "co.pay": "Ir para o pagamento",
+      "co.incomplete": "Preencha nome, departamento, cidade e endereço.",
+      "co.badEmail": "Verifique seu e-mail.",
+      "co.badPhone": "Verifique seu celular.",
       "cart.important": "IMPORTANTE: após o pagamento, volte ao site para completar seu pedido.",
       "cart.soon": "O pagamento abre no lançamento. Em breve.",
       "cart.soldout": "Um tamanho esgotou. Removemos do carrinho.",
@@ -1441,13 +1486,16 @@
     }
     return null;
   }
-  function cartShipCost(cc) {
+  function cartShipCost(cc, department) {
     if (!cartShip) return { served: false };
     cc = String(cc || "CO").toUpperCase();
     if (cc === "CO") {
-      var flatCo = Number(cartShip.domestic && cartShip.domestic.flatCOP) || 0;
-      var freeCo = !!(cartShip.domestic && cartShip.domestic.freeShipping) || flatCo === 0;
-      return { served: true, kind: "CO", shipCOP: freeCo ? 0 : flatCo, free: freeCo };
+      var dom = cartShip.domestic || {};
+      var byDep = dom.byDepartment || {};
+      // per-department Interrapidísimo rate when available, else the flat default
+      var rate = (department && byDep[department] != null) ? Number(byDep[department]) : (Number(dom.flatCOP) || 0);
+      var freeCo = !!dom.freeShipping || rate === 0;
+      return { served: true, kind: "CO", shipCOP: freeCo ? 0 : rate, free: freeCo };
     }
     var z = cartZoneFor(cc);
     if (z && z.flatUSD != null) return { served: true, kind: "USD", shipUSD: Number(z.flatUSD) };
@@ -1700,18 +1748,142 @@
     payBtn.type = "button";
     payBtn.className = "cart-confirm";
     payBtn.textContent = t("cart.checkout", lang);
-    payBtn.addEventListener("click", function () { cartCheckout(); });
+    payBtn.addEventListener("click", function () {
+      if (wantsCheckoutStep()) openCheckoutStep(); else cartCheckout();
+    });
     foot.appendChild(payBtn);
-
-    var imp = document.createElement("p");
-    imp.className = "cart-important";
-    imp.textContent = t("cart.important", lang);
-    foot.appendChild(imp);
 
     var note = document.createElement("p");
     note.className = "cart-note cart-paynote";
     note.textContent = t("cart.paynote", lang);
     foot.appendChild(note);
+  }
+
+  // Does the cart collect contact + delivery details before payment? Driven by
+  // shipping-config domestic.collect so it can be toggled without code changes.
+  function wantsCheckoutStep() {
+    return !!(cartShip && cartShip.domestic && cartShip.domestic.collect);
+  }
+
+  // Colombian departments — the key for Interrapidísimo rates (byDepartment)
+  var CO_DEPTS = ["Amazonas","Antioquia","Arauca","Atlántico","Bogotá D.C.","Bolívar","Boyacá","Caldas","Caquetá","Casanare","Cauca","Cesar","Chocó","Córdoba","Cundinamarca","Guainía","Guaviare","Huila","La Guajira","Magdalena","Meta","Nariño","Norte de Santander","Putumayo","Quindío","Risaralda","San Andrés y Providencia","Santander","Sucre","Tolima","Valle del Cauca","Vaupés","Vichada"];
+
+  // The professional pre-payment step: Datos de contacto + Datos de entrega,
+  // with a marketing opt-in under the email and a department-driven shipping
+  // total. On submit it saves the buyer's details and hands them to Bold.
+  function openCheckoutStep() {
+    var foot = document.querySelector("#cart-drawer .cart-foot");
+    if (!foot) return;
+    if (foot.querySelector(".cart-co")) return; // already open
+    var lang = getLang() || "es";
+
+    // hide the plain pay button + notes + the short cart totals (shown in the form)
+    var pb = foot.querySelector(".cart-confirm"); if (pb) pb.style.display = "none";
+    var pn = foot.querySelector(".cart-paynote"); if (pn) pn.style.display = "none";
+    var ct = foot.querySelector(".cart-totals"); if (ct) ct.style.display = "none";
+
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem("ss-co-checkout") || "{}") || {}; } catch (e) {}
+
+    var form = document.createElement("form");
+    form.className = "cart-co";
+    form.setAttribute("novalidate", "novalidate");
+
+    var back = document.createElement("button");
+    back.type = "button"; back.className = "cart-co-back";
+    back.textContent = "← " + t("cart.title", lang);
+    back.addEventListener("click", function () { renderCart(); });
+    form.appendChild(back);
+
+    function section(key) {
+      var h = document.createElement("h3"); h.className = "cart-co-h"; h.textContent = t(key, lang);
+      form.appendChild(h);
+    }
+    function field(name, type, key, val, ac) {
+      var wrap = document.createElement("label"); wrap.className = "cart-field";
+      var span = document.createElement("span"); span.textContent = t(key, lang);
+      var input = document.createElement("input");
+      input.type = type; input.name = name; input.value = val || "";
+      if (ac) input.autocomplete = ac;
+      wrap.appendChild(span); wrap.appendChild(input);
+      form.appendChild(wrap);
+      return input;
+    }
+
+    // ----- Datos de contacto -----
+    section("co.contact");
+    field("name", "text", "co.name", saved.name, "name");
+    field("email", "email", "co.email", saved.email, "email");
+    var mkLabel = document.createElement("label"); mkLabel.className = "cart-check";
+    var mk = document.createElement("input"); mk.type = "checkbox"; mk.name = "marketing"; mk.checked = !!saved.marketing;
+    var mkSpan = document.createElement("span"); mkSpan.textContent = t("co.marketing", lang);
+    mkLabel.appendChild(mk); mkLabel.appendChild(mkSpan);
+    form.appendChild(mkLabel);
+    field("phone", "tel", "co.phone", saved.phone, "tel");
+
+    // ----- Datos de entrega -----
+    section("co.delivery");
+    var depWrap = document.createElement("label"); depWrap.className = "cart-field";
+    var depSpan = document.createElement("span"); depSpan.textContent = t("co.department", lang);
+    var dep = document.createElement("select"); dep.name = "department";
+    var opt0 = document.createElement("option"); opt0.value = ""; opt0.textContent = t("co.departmentPh", lang); dep.appendChild(opt0);
+    CO_DEPTS.forEach(function (d) {
+      var o = document.createElement("option"); o.value = d; o.textContent = d;
+      if (saved.department === d) o.selected = true;
+      dep.appendChild(o);
+    });
+    depWrap.appendChild(depSpan); depWrap.appendChild(dep);
+    form.appendChild(depWrap);
+    field("city", "text", "co.city", saved.city, "address-level2");
+    field("address", "text", "co.address", saved.address, "street-address");
+    field("notes", "text", "co.notes", saved.notes, "");
+
+    // ----- totals (shipping by department) -----
+    var totalsBox = document.createElement("div"); totalsBox.className = "cart-totals cart-co-totals";
+    form.appendChild(totalsBox);
+    function recompute() {
+      totalsBox.innerHTML = "";
+      var itemsNow = cartRead();
+      var sub = 0;
+      itemsNow.forEach(function (it) { var p = cartProduct(it.product); if (p) sub += cartActiveCop(p); });
+      var setSum = cartSetSummary();
+      var disc = setSum.completeCount ? setSum.discountCOP : 0;
+      var info = cartShipCost("CO", dep.value || null);
+      var ship = info.shipCOP || 0;
+      domRowCart(totalsBox, t("cart.subtotal", lang), money(sub, lang));
+      if (disc) domRowCart(totalsBox, t("set.discountLbl", lang), "−" + money(disc, lang), false, "cart-row-discount");
+      domRowCart(totalsBox, t("ship.shippingLbl", lang), info.free ? t("ship.free", lang) : money(ship, lang));
+      domRowCart(totalsBox, t("ship.totalLbl", lang), money(sub - disc + ship, lang), true);
+    }
+    dep.addEventListener("change", recompute);
+    recompute();
+
+    var warn = document.createElement("p"); warn.className = "ship-warn cart-co-warn"; warn.hidden = true;
+    form.appendChild(warn);
+
+    var pay = document.createElement("button");
+    pay.type = "submit"; pay.className = "cart-confirm cart-co-pay"; pay.textContent = t("co.pay", lang);
+    form.appendChild(pay);
+
+    var paynote = document.createElement("p"); paynote.className = "cart-note cart-paynote";
+    paynote.textContent = t("cart.paynote", lang);
+    form.appendChild(paynote);
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      function val(n) { var elx = form.querySelector('[name="' + n + '"]'); return elx ? (elx.value || "").trim() : ""; }
+      var name = val("name"), email = val("email"), phone = val("phone"),
+          department = val("department"), city = val("city"), addr = val("address"), notes = val("notes");
+      if (!name || !department || !city || !addr) { warn.hidden = false; warn.textContent = t("co.incomplete", lang); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { warn.hidden = false; warn.textContent = t("co.badEmail", lang); return; }
+      if (phone.replace(/\D/g, "").length < 7) { warn.hidden = false; warn.textContent = t("co.badPhone", lang); return; }
+      var address = { name: name, email: email, marketing: !!mk.checked, phone: phone, department: department, city: city, address: addr, notes: notes };
+      try { localStorage.setItem("ss-co-checkout", JSON.stringify(address)); } catch (e2) {}
+      cartCheckout(address);
+    });
+
+    foot.appendChild(form);
+    var firstInput = form.querySelector('[name="name"]'); if (firstInput) firstInput.focus();
   }
 
   // Mint one Bold link for the whole cart and go straight there. Colombia only for
@@ -1723,8 +1895,8 @@
     var foot = document.querySelector("#cart-drawer .cart-foot");
     if (!foot) return;
     var lang = getLang() || "es";
-    var warn = foot.querySelector(".cart-warn");
-    var btn = foot.querySelector(".cart-confirm");
+    var warn = foot.querySelector(".cart-co-warn") || foot.querySelector(".cart-warn");
+    var btn = foot.querySelector(".cart-co-pay") || foot.querySelector(".cart-confirm");
     if (warn) warn.hidden = true;
 
     var items = cartRead().map(function (i) { return { product: i.product, size: i.size }; });

@@ -149,7 +149,13 @@ module.exports = async function handler(req, res) {
       for (const cs of completeSets) {
         setDiscountCOP += cs.k * Math.round(setPct / 100 * (activeCop(cs.pA) + activeCop(cs.pB)));
       }
-      const shipCOP = Number(shipCfg.domestic && shipCfg.domestic.flatCOP) || 0;
+      // shipping: per-department Interrapidísimo rate when set, else the flat
+      // default; freeShipping (promo) overrides to 0
+      const dom = shipCfg.domestic || {};
+      const byDep = dom.byDepartment || {};
+      const dep = address && address.department;
+      const depRate = (dep && byDep[dep] != null) ? Number(byDep[dep]) : (Number(dom.flatCOP) || 0);
+      const shipCOP = dom.freeShipping ? 0 : depRate;
       const totalCOP = productCOP - setDiscountCOP + shipCOP;
 
       let link;
@@ -168,7 +174,7 @@ module.exports = async function handler(req, res) {
       await store.saveOrder(reference, {
         method: "bold", country: "CO",
         items: orderItems,
-        address: address, // short: { name, city, whatsapp }
+        address: address, // { name, email, marketing, phone, department, city, address, notes }
         amounts: { productCOP: productCOP, setDiscountCOP: setDiscountCOP, shipCOP: shipCOP, totalCOP: totalCOP, currency: "COP" },
         createdAt: Date.now(),
       });

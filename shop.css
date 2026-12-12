@@ -1623,6 +1623,48 @@ html.cart-open { overflow: hidden; }
   color: var(--ink); font-size: 12px; line-height: 1.5; text-align: center;
 }
 
+/* ---- pre-payment checkout step: Datos de contacto y de entrega ---- */
+/* when the (tall) form is open, let the foot take the room and scroll so the
+   pay button is always reachable; the item list up top shrinks/scrolls too */
+.cart-panel:has(.cart-co) .cart-body { flex: 0 1 auto; min-height: 0; }
+.cart-foot:has(.cart-co) { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.cart-co { display: block; }
+.cart-co-back {
+  display: inline-flex; align-items: center; margin: 0 0 4px; padding: 4px 0;
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px;
+  transition: color 0.2s var(--ease);
+}
+.cart-co-back:hover { color: var(--ink); }
+.cart-co-h {
+  font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.14em;
+  font-size: 12px; color: var(--ink); margin: 16px 0 11px;
+  padding-bottom: 7px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.cart-field { display: block; margin-bottom: 11px; }
+.cart-field > span {
+  display: block; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 5px;
+}
+.cart-field input,
+.cart-field select {
+  width: 100%; box-sizing: border-box; padding: 11px 13px;
+  border: 1px solid var(--glass-edge); border-radius: 10px;
+  background: var(--glass); color: var(--ink);
+  font-family: 'Times New Roman', Times, serif; font-size: 15px;
+  transition: border-color 0.2s var(--ease);
+}
+.cart-field select { cursor: pointer; }
+.cart-field input:focus,
+.cart-field select:focus { outline: none; border-color: var(--ink); }
+.cart-check {
+  display: flex; align-items: flex-start; gap: 9px; margin: -2px 0 13px;
+  cursor: pointer; font-size: 12px; line-height: 1.45; color: var(--muted);
+}
+.cart-check input { margin: 2px 0 0; accent-color: var(--ink); flex: 0 0 auto; width: 15px; height: 15px; }
+.cart-co-totals { margin-top: 8px; }
+.cart-co .cart-confirm { margin-top: 12px; }
+
 @media (max-width: 480px) {
   .cart-panel { width: 100vw; border-left: none; }
 }
