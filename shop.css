@@ -1286,7 +1286,22 @@ h1.display {
 
 /* on the textured spaces the grain is pinned to the viewport, so the glass
    topbar (below) always has texture to sample — even at scroll 0 */
-.about .tex-noise, .gallery .tex-noise { position: fixed; }
+.about .tex-noise, .gallery .tex-noise, .soon .tex-noise { position: fixed; }
+
+/* "Próximamente" placeholder for sections still in the works (Galería, Nosotros) */
+.soon { min-height: 72vh; display: grid; place-items: center; text-align: center;
+  padding: 14vh 6vw; position: relative; }
+.soon-inner { position: relative; z-index: 1; max-width: 640px; }
+.soon-title { font-family: 'Cinzel', serif; text-transform: uppercase;
+  letter-spacing: 0.16em; color: var(--ink); margin: 0 0 20px;
+  font-size: clamp(30px, 7vw, 62px); line-height: 1.12; }
+.soon-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px;
+  font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.2em;
+  font-size: 11px; color: var(--muted); }
+.soon-eyebrow .live-dot { width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink); opacity: 0.55; }
+.soon-sub { color: var(--muted); font-size: clamp(15px, 2.4vw, 18px);
+  line-height: 1.6; margin: 0; }
 
 /* ---- liquid-glass topbar (opt-in via .topbar.glass; used on About + Gallery) ----
    floats over the page grain: rounded, heavily blurred and translucent so the
