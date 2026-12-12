@@ -363,6 +363,12 @@
   .fact .body ul.fact-list li::before {
     content: "—"; position: absolute; left: 0; color: var(--ink); opacity: 0.5;
   }
+  /* brand care slogan shown above the materials list */
+  .fact .body .fact-lead {
+    padding-bottom: 12px; margin: 0;
+    font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink); opacity: 0.9;
+  }
 
   /* ---------- size guide ---------- */
   .sheet {
@@ -930,6 +936,51 @@
                    pt: "PENDENTE · se aceita trocas e em quantos dias" }
   };
 
+  /* Materiales y cuidados — todas las prendas son denim 100% algodón. El lema
+     de marca encabeza la lista; debajo, composición y cuidado del denim. */
+  var CARE_SLOGAN = "Premium Denim requires Premium Care.";
+  var MATERIALS = {
+    es: ["Algodón 100%",
+         "Lavar al revés con agua fría",
+         "No usar blanqueador",
+         "No meter a la secadora; secar a la sombra",
+         "Los primeros lavados pueden destiñir: lava los tonos oscuros por separado",
+         "Planchar a temperatura media"],
+    en: ["100% cotton",
+         "Wash inside out in cold water",
+         "Do not bleach",
+         "Do not tumble dry; dry in the shade",
+         "First washes may bleed: wash dark tones separately",
+         "Iron on medium heat"],
+    pt: ["100% algodão",
+         "Lavar do avesso com água fria",
+         "Não usar alvejante",
+         "Não secar na secadora; secar à sombra",
+         "As primeiras lavagens podem desbotar: lave os tons escuros separadamente",
+         "Passar em temperatura média"]
+  };
+
+  /* Cambios y devoluciones — política global (Colombia). Retracto legal 5 días
+     hábiles (Ley 1480); cambios hasta 30 días; el cliente paga el envío de
+     retorno salvo defecto/error nuestro; se solicita por correo o Instagram. */
+  var RETURNS = {
+    es: ["Tienes 5 días hábiles desde que recibes tu pedido para ejercer el derecho de retracto (Ley 1480).",
+         "Aceptamos cambios hasta 30 días después de la entrega.",
+         "La prenda debe estar sin usar, sin lavar, con sus etiquetas y en su empaque original.",
+         "El envío de la devolución o el cambio lo paga el cliente, salvo que la prenda tenga un defecto o haya un error nuestro.",
+         "Para solicitar un cambio o devolución, escríbenos a lvckworlddd@gmail.com o por Instagram."],
+    en: ["You have 5 business days from delivery to exercise your right of withdrawal (Colombian Law 1480).",
+         "We accept exchanges up to 30 days after delivery.",
+         "The item must be unworn, unwashed, with its tags and in its original packaging.",
+         "Return or exchange shipping is paid by the customer, unless the item is defective or we made a mistake.",
+         "To request an exchange or return, email lvckworlddd@gmail.com or reach us on Instagram."],
+    pt: ["Você tem 5 dias úteis após o recebimento para exercer o direito de arrependimento (Lei 1480 da Colômbia).",
+         "Aceitamos trocas até 30 dias após a entrega.",
+         "A peça deve estar sem uso, sem lavar, com as etiquetas e na embalagem original.",
+         "O frete da devolução ou troca é pago pelo cliente, salvo defeito da peça ou erro nosso.",
+         "Para solicitar troca ou devolução, escreva para lvckworlddd@gmail.com ou pelo Instagram."]
+  };
+
   function buildFacts() {
     var facts = el("div", "facts");
     FACT_KEYS.forEach(function (key) {
@@ -956,6 +1007,19 @@
         var ul = el("ul", "fact-list");
         items.forEach(function (line) { ul.appendChild(el("li", null, line)); });
         inner.appendChild(ul);
+      } else if (key === "p.materials") {
+        // materials + care (shared): brand slogan lead, then the list
+        var lgm = LVCK.getLang() || "es";
+        inner.appendChild(el("p", "fact-lead", CARE_SLOGAN));
+        var ulm = el("ul", "fact-list");
+        (MATERIALS[lgm] || MATERIALS.es).forEach(function (line) { ulm.appendChild(el("li", null, line)); });
+        inner.appendChild(ulm);
+      } else if (key === "p.returns") {
+        // exchanges & returns policy (shared)
+        var lgr = LVCK.getLang() || "es";
+        var ulr = el("ul", "fact-list");
+        (RETURNS[lgr] || RETURNS.es).forEach(function (line) { ulr.appendChild(el("li", null, line)); });
+        inner.appendChild(ulr);
       } else {
         var p = el("p", "todo");
         p.dataset.todo = key;
