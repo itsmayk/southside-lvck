@@ -11,7 +11,7 @@
   (function () {
     try {
       var t = localStorage.getItem("ss-theme");
-      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (t !== "light" && t !== "dark") t = "dark"; // dark by default, ignore the OS
       document.documentElement.setAttribute("data-theme", t);
     } catch (e) {}
   })();

@@ -22,7 +22,7 @@
     "_comment": "Colombia. collect:true abre el paso de Datos de Contacto y Entrega antes de Bold. El envío se cobra por DEPARTAMENTO con tarifas Interrapidísimo: byDepartment[DEPARTAMENTO] si existe, si no flatCOP. RELLENA byDepartment con las tarifas reales (ej: \"Bogotá D.C.\": 12000). flatCOP es la tarifa por defecto/interina. freeShipping:true lo pondría gratis (promo, hoy apagado).",
     "collect": true,
     "freeShipping": false,
-    "flatCOP": 8000,
+    "flatCOP": 12000,
     "byDepartment": {},
     "fields": ["name", "email", "phone", "department", "city", "address", "notes"],
     "label": { "es": "Envío nacional", "en": "Domestic shipping", "pt": "Envio nacional" }

@@ -926,7 +926,9 @@
   }
 
   function getTheme() {
-    return document.documentElement.getAttribute("data-theme") || storedTheme() || systemTheme();
+    // dark is the brand default; the system preference is ignored — only a
+    // manual toggle (stored) moves us off dark
+    return document.documentElement.getAttribute("data-theme") || storedTheme() || "dark";
   }
 
   function applyTheme(theme, remember) {
@@ -955,15 +957,9 @@
   }
 
   function initTheme() {
+    // dark by default, regardless of the device; we no longer follow the OS
+    // preference — only the manual sun/moon toggle changes the theme
     applyTheme(getTheme(), false);
-
-    // follow the device until the visitor overrides it by hand
-    if (global.matchMedia) {
-      var mq = global.matchMedia("(prefers-color-scheme: dark)");
-      var onChange = function () { if (!storedTheme()) applyTheme(systemTheme(), false); };
-      if (mq.addEventListener) mq.addEventListener("change", onChange);
-      else if (mq.addListener) mq.addListener(onChange);
-    }
   }
 
   document.addEventListener("click", function (e) {

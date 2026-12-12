@@ -30,14 +30,11 @@
 <meta name="theme-color" content="#F5F5F0">
 <script>
   /* Runs before the stylesheet so the page never paints the wrong mode first.
-     A stored choice wins; otherwise follow the device. */
+     A stored choice wins; otherwise dark (the brand default, OS ignored). */
   (function () {
     try {
       var t = localStorage.getItem("ss-theme");
-      if (t !== "light" && t !== "dark") {
-        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark" : "light";
-      }
+      if (t !== "light" && t !== "dark") t = "dark"; // dark by default, ignore the OS
       document.documentElement.setAttribute("data-theme", t);
       var m = document.querySelector('meta[name="theme-color"]');
       if (m) m.setAttribute("content", t === "dark" ? "#232320" : "#F5F5F0");
