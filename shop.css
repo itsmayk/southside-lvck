@@ -1725,6 +1725,24 @@ html.cart-open { overflow: hidden; }
   color: var(--pearl);
   margin-bottom: 10px;
 }
+/* the discount in a little red box */
+.cart-nudge-pct {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #B03A2E;
+  color: #fff;
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* makes clear the set is NOT required to check out */
+.cart-nudge-optional {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
 .cart-nudge-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .cart-nudge-thumb { width: 44px; height: 54px; object-fit: cover; border-radius: 7px; background: var(--bone-deep); flex-shrink: 0; }
 .cart-nudge-meta { min-width: 0; }

@@ -265,7 +265,8 @@
       "set.save": "Ahorra",
       "set.complete": "Set completo",
       "set.pickPartnerSize": "Elige la talla",
-      "cart.setNudge": "Completa tu set",
+      "cart.setNudge": "Completa tu set y obtén",
+      "cart.setOptional": "(Opcional)",
 
       "ty.eyebrow": "Pedido confirmado",
       "ty.title": "Gracias",
@@ -463,7 +464,8 @@
       "set.save": "Save",
       "set.complete": "Set complete",
       "set.pickPartnerSize": "Pick a size",
-      "cart.setNudge": "Complete your set",
+      "cart.setNudge": "Complete your set and get",
+      "cart.setOptional": "(Optional)",
 
       "ty.eyebrow": "Order confirmed",
       "ty.title": "Thank you",
@@ -661,7 +663,8 @@
       "set.save": "Economize",
       "set.complete": "Conjunto completo",
       "set.pickPartnerSize": "Escolha o tamanho",
-      "cart.setNudge": "Complete seu conjunto",
+      "cart.setNudge": "Complete seu conjunto e ganhe",
+      "cart.setOptional": "(Opcional)",
 
       "ty.eyebrow": "Pedido confirmado",
       "ty.title": "Obrigado",
@@ -1948,9 +1951,19 @@
     var wrap = document.createElement("div");
     wrap.className = "cart-nudge";
 
+    // "✦ Completa tu set y obtén [10%] (Opcional)" — the % in a red badge, and
+    // the (Opcional) note because a customer thought the set was required to buy
     var eb = document.createElement("div");
     eb.className = "cart-nudge-eyebrow";
-    eb.textContent = "✦ " + t("cart.setNudge", lang);
+    eb.appendChild(document.createTextNode("✦ " + t("cart.setNudge", lang) + " "));
+    var pctBadge = document.createElement("span");
+    pctBadge.className = "cart-nudge-pct";
+    pctBadge.textContent = setDiscountPct() + "%";
+    eb.appendChild(pctBadge);
+    var optNote = document.createElement("span");
+    optNote.className = "cart-nudge-optional";
+    optNote.textContent = " " + t("cart.setOptional", lang);
+    eb.appendChild(optNote);
     wrap.appendChild(eb);
 
     var top = document.createElement("div");
