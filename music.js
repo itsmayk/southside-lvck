@@ -91,6 +91,26 @@
   setInterval(function () { if (!audio.paused) ssSet(TIME_KEY, String(audio.currentTime)); }, 2000);
   window.addEventListener("pagehide", function () { if (audio.currentTime) ssSet(TIME_KEY, String(audio.currentTime)); });
 
+  /* ---- pause while the tab/app is in the background ----
+   * On a phone, leaving the browser (home button, app switch, lock) would
+   * otherwise leave the track playing like a song. We pause it when the page
+   * is hidden and resume where it left off when the visitor comes back — but
+   * only if it was actually playing and they haven't muted it. */
+  var pausedByHide = false;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      if (!audio.paused) {
+        pausedByHide = true;
+        if (audio.currentTime) ssSet(TIME_KEY, String(audio.currentTime));
+        if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+        try { audio.pause(); } catch (e) {}
+      }
+    } else if (pausedByHide) {
+      pausedByHide = false;
+      if (!muted && available) start();
+    }
+  });
+
   /* ---- the corner toggle (self-healing) ---- */
   function iconSVG(off) {
     var note = '<path d="M9 18V6l11-2v10"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>';
