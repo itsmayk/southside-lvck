@@ -12,12 +12,12 @@
   "products": [
     {
       "slug": "chaqueta-negra",
-      "name": { "es": "SS Denim Chaqueta Negra", "en": "SS Denim Black Jacket", "pt": "SS Denim Jaqueta Preta" },
+      "name": { "es": "SS Denim Chaqueta Gris Humo", "en": "SS Denim Smoke Gray Jacket", "pt": "SS Denim Jaqueta Cinza Fumê" },
       "accent": "#5C6675",
       "tagline": {
-        "es": "Corte cuadrado, negro",
-        "en": "Boxy cut, black",
-        "pt": "Corte quadrado, preto"
+        "es": "Corte cuadrado, gris humo",
+        "en": "Boxy cut, smoke gray",
+        "pt": "Corte quadrado, cinza fumê"
       },
       "desc": {
         "es": ["Algodón 100%", "Bordado 3D en la capota", "Espalda intervenida en aerografía", "2 bolsillos frontales", "2 bolsillos internos", "Bolsillo con cremallera en la manga, con 2 ranuras para objetos delgados (encendedor y similares)"],
@@ -27,8 +27,8 @@
       "priceCOP": 220000,
       "priceCOPPost": 340000,
       "photos": [
-        { "src": "photos/chaqueta-negra-front.png", "alt": { "es": "SS Chaqueta Negra, vista de frente", "en": "SS Black Jacket, front view", "pt": "SS Jaqueta Preta, vista de frente" } },
-        { "src": "photos/chaqueta-negra-back.png", "alt": { "es": "SS Chaqueta Negra, vista de espalda", "en": "SS Black Jacket, back view", "pt": "SS Jaqueta Preta, vista de costas" } }
+        { "src": "photos/chaqueta-negra-front.png", "alt": { "es": "SS Chaqueta Gris Humo, vista de frente", "en": "SS Smoke Gray Jacket, front view", "pt": "SS Jaqueta Cinza Fumê, vista de frente" } },
+        { "src": "photos/chaqueta-negra-back.png", "alt": { "es": "SS Chaqueta Gris Humo, vista de espalda", "en": "SS Smoke Gray Jacket, back view", "pt": "SS Jaqueta Cinza Fumê, vista de costas" } }
       ],
       "sizes": [
         { "size": "XS", "slug": "chaqueta-negra-xs", "stock": 3, "paymentLinkId": "plink_1Tsubh4GA47N8MPIj88Eb0dw", "url": "https://buy.stripe.com/test_00wdR20yT8DX1ArbTi3AY00" },
@@ -40,12 +40,12 @@
     },
     {
       "slug": "jean-negro",
-      "name": { "es": "SS Denim Jean Negro", "en": "SS Denim Black Jean", "pt": "SS Denim Jean Preto" },
+      "name": { "es": "SS Denim Jean Gris Humo", "en": "SS Denim Smoke Gray Jean", "pt": "SS Denim Jean Cinza Fumê" },
       "accent": "#525C6E",
       "tagline": {
-        "es": "Denim negro, corte holgado",
-        "en": "Black denim, relaxed cut",
-        "pt": "Denim preto, corte solto"
+        "es": "Denim gris humo, corte holgado",
+        "en": "Smoke gray denim, relaxed cut",
+        "pt": "Denim cinza fumê, corte solto"
       },
       "desc": {
         "es": ["Horma baggy", "5 bordados: 2 en los bolsillos traseros, 2 en el bajo de cada bota y 1 en el relojero", "Pieza triangular LVCK en cada bota", "Botón grabado con el logo de la marca"],
@@ -55,8 +55,8 @@
       "priceCOP": 189000,
       "priceCOPPost": 280000,
       "photos": [
-        { "src": "photos/jean-negro-front.png", "alt": { "es": "SS Jean Negro, vista de frente", "en": "SS Black Jean, front view", "pt": "SS Jean Preto, vista de frente" } },
-        { "src": "photos/jean-negro-back.png", "alt": { "es": "SS Jean Negro, vista de espalda", "en": "SS Black Jean, back view", "pt": "SS Jean Preto, vista de costas" } }
+        { "src": "photos/jean-negro-front.png", "alt": { "es": "SS Jean Gris Humo, vista de frente", "en": "SS Smoke Gray Jean, front view", "pt": "SS Jean Cinza Fumê, vista de frente" } },
+        { "src": "photos/jean-negro-back.png", "alt": { "es": "SS Jean Gris Humo, vista de espalda", "en": "SS Smoke Gray Jean, back view", "pt": "SS Jean Cinza Fumê, vista de costas" } }
       ],
       "sizes": [
         { "size": "XS", "slug": "jean-negro-xs", "stock": 3, "paymentLinkId": "plink_1Tsubk4GA47N8MPIVwkZNg59", "url": "https://buy.stripe.com/test_cNiaEQa9t2fzdj9f5u3AY05" },
