@@ -1337,6 +1337,10 @@ h1.display {
 @media (prefers-reduced-motion: reduce) {
   .ss-promo-track { animation: none; }
 }
+/* a touch smaller on phones */
+@media (max-width: 600px) {
+  .ss-promo-g { font-size: 10px; letter-spacing: 0.1em; }
+}
 
 /* ---- liquid-glass topbar (opt-in via .topbar.glass; used on About + Gallery) ----
    floats over the page grain: rounded, heavily blurred and translucent so the
