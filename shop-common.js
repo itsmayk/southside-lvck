@@ -938,9 +938,8 @@
   }
 
   function getTheme() {
-    // light (hueso) is the brand default; the system preference is ignored —
-    // only a manual toggle (stored) moves us off light
-    return document.documentElement.getAttribute("data-theme") || storedTheme() || "light";
+    // a manual choice (stored) wins; otherwise follow the OS light/dark setting
+    return storedTheme() || systemTheme();
   }
 
   function applyTheme(theme, remember) {
@@ -969,9 +968,17 @@
   }
 
   function initTheme() {
-    // light by default, regardless of the device; we no longer follow the OS
-    // preference — only the manual sun/moon toggle changes the theme
+    // start from the stored choice, or the OS setting when there is none
     applyTheme(getTheme(), false);
+
+    // keep following the OS live, but only while the visitor hasn't picked a
+    // theme themselves (a stored choice always wins)
+    if (global.matchMedia) {
+      var mq = global.matchMedia("(prefers-color-scheme: dark)");
+      var onOS = function () { if (!storedTheme()) applyTheme(systemTheme(), false); };
+      if (mq.addEventListener) mq.addEventListener("change", onOS);
+      else if (mq.addListener) mq.addListener(onOS);
+    }
   }
 
   document.addEventListener("click", function (e) {
