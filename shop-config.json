@@ -6,66 +6,10 @@
   "_holidayComment": "Christmas promo: holidayDiscountPct comes off EVERY garment's price (shown AND charged by Bold). While > 0 the set discount is paused so they don't stack. Set to 0 to end the promo.",
   "holidayDiscountPct": 0,
   "sets": [
-    { "id": "hueso", "members": ["boxi-fit", "jean-lxc"] },
-    { "id": "negro", "members": ["chaqueta-negra", "jean-negro"] }
+    { "id": "negro", "members": ["chaqueta-negra", "jean-negro"] },
+    { "id": "hueso", "members": ["boxi-fit", "jean-lxc"] }
   ],
   "products": [
-    {
-      "slug": "boxi-fit",
-      "name": { "es": "SS Denim Chaqueta Hueso", "en": "SS Denim Bone Jacket", "pt": "SS Denim Jaqueta Osso" },
-      "accent": "#D4D0C6",
-      "tagline": {
-        "es": "Corte cuadrado, tono hueso",
-        "en": "Boxy cut, bone tone",
-        "pt": "Corte quadrado, tom osso"
-      },
-      "desc": {
-        "es": ["Algodón 100%", "Bordado 3D en la capota", "Espalda intervenida en aerografía", "2 bolsillos frontales", "2 bolsillos internos", "Bolsillo con cremallera en la manga, con 2 ranuras para objetos delgados (encendedor y similares)"],
-        "en": ["100% cotton", "3D embroidery on the hood", "Airbrushed back", "2 front pockets", "2 interior pockets", "Zippered sleeve pocket with 2 slots for slim items (lighter and the like)"],
-        "pt": ["100% algodão", "Bordado 3D no capuz", "Costas em aerografia", "2 bolsos frontais", "2 bolsos internos", "Bolso com zíper na manga, com 2 compartimentos para objetos finos (isqueiro e afins)"]
-      },
-      "priceCOP": 220000,
-      "priceCOPPost": 340000,
-      "photos": [
-        { "src": "photos/boxi-fit-front.png", "alt": { "es": "SS Chaqueta Hueso, vista de frente", "en": "SS Bone Jacket, front view", "pt": "SS Jaqueta Osso, vista de frente" } },
-        { "src": "photos/boxi-fit-back.png", "alt": { "es": "SS Chaqueta Hueso, vista de espalda", "en": "SS Bone Jacket, back view", "pt": "SS Jaqueta Osso, vista de costas" } }
-      ],
-      "sizes": [
-        { "size": "XS", "slug": "chaqueta-xs", "stock": 3, "paymentLinkId": "plink_1Tsubh4GA47N8MPIj88Eb0dw", "url": "https://buy.stripe.com/test_00wdR20yT8DX1ArbTi3AY00" },
-        { "size": "S",  "slug": "chaqueta-s",  "stock": 5, "paymentLinkId": "plink_1Tsubi4GA47N8MPIVYTgMsoS", "url": "https://buy.stripe.com/test_cNi28kdlFcUdbb19La3AY01" },
-        { "size": "M",  "slug": "chaqueta-m",  "stock": 8, "paymentLinkId": "plink_1Tsubi4GA47N8MPIY5vATzO5", "url": "https://buy.stripe.com/test_4gM9AMbdx3jDdj9f5u3AY02" },
-        { "size": "L",  "slug": "chaqueta-l",  "stock": 5, "paymentLinkId": "plink_1Tsubj4GA47N8MPIEcMwTUQI", "url": "https://buy.stripe.com/test_3cI14gepJdYhend2iI3AY03" },
-        { "size": "XL", "slug": "chaqueta-xl", "stock": 3, "paymentLinkId": "plink_1Tsubk4GA47N8MPIwDr8OodT", "url": "https://buy.stripe.com/test_aFa14g5Td07r2Evf5u3AY04" }
-      ]
-    },
-    {
-      "slug": "jean-lxc",
-      "name": { "es": "SS Denim Jean Hueso", "en": "SS Denim Bone Jean", "pt": "SS Denim Jean Osso" },
-      "accent": "#CFCBC1",
-      "tagline": {
-        "es": "Denim claro, corte holgado",
-        "en": "Light denim, relaxed cut",
-        "pt": "Denim claro, corte solto"
-      },
-      "desc": {
-        "es": ["Horma baggy", "5 bordados: 2 en los bolsillos traseros, 2 en el bajo de cada bota y 1 en el relojero", "Pieza triangular LVCK en cada bota", "Botón grabado con el logo de la marca"],
-        "en": ["Baggy fit", "5 embroideries: 2 on the back pockets, 2 at the hem of each leg and 1 on the coin pocket", "Triangular LVCK panel at each hem", "Embossed button with the brand logo"],
-        "pt": ["Modelagem baggy", "5 bordados: 2 nos bolsos traseiros, 2 na barra de cada perna e 1 no bolso-relógio", "Painel triangular LVCK em cada barra", "Botão gravado com o logo da marca"]
-      },
-      "priceCOP": 189000,
-      "priceCOPPost": 280000,
-      "photos": [
-        { "src": "photos/jean-lxc-front.png", "alt": { "es": "SS Jean Hueso, vista de frente", "en": "SS Bone Jean, front view", "pt": "SS Jean Osso, vista de frente" } },
-        { "src": "photos/jean-lxc-back.png", "alt": { "es": "SS Jean Hueso, vista de espalda", "en": "SS Bone Jean, back view", "pt": "SS Jean Osso, vista de costas" } }
-      ],
-      "sizes": [
-        { "size": "XS", "slug": "jean-xs", "stock": 3, "paymentLinkId": "plink_1Tsubk4GA47N8MPIVwkZNg59", "url": "https://buy.stripe.com/test_cNiaEQa9t2fzdj9f5u3AY05" },
-        { "size": "S",  "slug": "jean-s",  "stock": 5, "paymentLinkId": "plink_1Tsubl4GA47N8MPIKdwmoXQK", "url": "https://buy.stripe.com/test_7sY4gsftN5rL0wn4qQ3AY06" },
-        { "size": "M",  "slug": "jean-m",  "stock": 8, "paymentLinkId": "plink_1Tsubl4GA47N8MPIfCuRfOw9", "url": "https://buy.stripe.com/test_fZu14ga9tg6pbb1aPe3AY07" },
-        { "size": "L",  "slug": "jean-l",  "stock": 5, "paymentLinkId": "plink_1Tsubm4GA47N8MPITxpD2NHs", "url": "https://buy.stripe.com/test_6oU14g3L57zTgvlbTi3AY08" },
-        { "size": "XL", "slug": "jean-xl", "stock": 3, "paymentLinkId": "plink_1Tsubm4GA47N8MPI8g8TTNRJ", "url": "https://buy.stripe.com/test_14AbIUchB2fz0wn8H63AY09" }
-      ]
-    },
     {
       "slug": "chaqueta-negra",
       "name": { "es": "SS Denim Chaqueta Negra", "en": "SS Denim Black Jacket", "pt": "SS Denim Jaqueta Preta" },
@@ -120,6 +64,62 @@
         { "size": "M",  "slug": "jean-negro-m",  "stock": 8, "paymentLinkId": "plink_1Tsubl4GA47N8MPIfCuRfOw9", "url": "https://buy.stripe.com/test_fZu14ga9tg6pbb1aPe3AY07" },
         { "size": "L",  "slug": "jean-negro-l",  "stock": 5, "paymentLinkId": "plink_1Tsubm4GA47N8MPITxpD2NHs", "url": "https://buy.stripe.com/test_6oU14g3L57zTgvlbTi3AY08" },
         { "size": "XL", "slug": "jean-negro-xl", "stock": 3, "paymentLinkId": "plink_1Tsubm4GA47N8MPI8g8TTNRJ", "url": "https://buy.stripe.com/test_14AbIUchB2fz0wn8H63AY09" }
+      ]
+    },
+    {
+      "slug": "boxi-fit",
+      "name": { "es": "SS Denim Chaqueta Hueso", "en": "SS Denim Bone Jacket", "pt": "SS Denim Jaqueta Osso" },
+      "accent": "#D4D0C6",
+      "tagline": {
+        "es": "Corte cuadrado, tono hueso",
+        "en": "Boxy cut, bone tone",
+        "pt": "Corte quadrado, tom osso"
+      },
+      "desc": {
+        "es": ["Algodón 100%", "Bordado 3D en la capota", "Espalda intervenida en aerografía", "2 bolsillos frontales", "2 bolsillos internos", "Bolsillo con cremallera en la manga, con 2 ranuras para objetos delgados (encendedor y similares)"],
+        "en": ["100% cotton", "3D embroidery on the hood", "Airbrushed back", "2 front pockets", "2 interior pockets", "Zippered sleeve pocket with 2 slots for slim items (lighter and the like)"],
+        "pt": ["100% algodão", "Bordado 3D no capuz", "Costas em aerografia", "2 bolsos frontais", "2 bolsos internos", "Bolso com zíper na manga, com 2 compartimentos para objetos finos (isqueiro e afins)"]
+      },
+      "priceCOP": 220000,
+      "priceCOPPost": 340000,
+      "photos": [
+        { "src": "photos/boxi-fit-front.png", "alt": { "es": "SS Chaqueta Hueso, vista de frente", "en": "SS Bone Jacket, front view", "pt": "SS Jaqueta Osso, vista de frente" } },
+        { "src": "photos/boxi-fit-back.png", "alt": { "es": "SS Chaqueta Hueso, vista de espalda", "en": "SS Bone Jacket, back view", "pt": "SS Jaqueta Osso, vista de costas" } }
+      ],
+      "sizes": [
+        { "size": "XS", "slug": "chaqueta-xs", "stock": 3, "paymentLinkId": "plink_1Tsubh4GA47N8MPIj88Eb0dw", "url": "https://buy.stripe.com/test_00wdR20yT8DX1ArbTi3AY00" },
+        { "size": "S",  "slug": "chaqueta-s",  "stock": 5, "paymentLinkId": "plink_1Tsubi4GA47N8MPIVYTgMsoS", "url": "https://buy.stripe.com/test_cNi28kdlFcUdbb19La3AY01" },
+        { "size": "M",  "slug": "chaqueta-m",  "stock": 8, "paymentLinkId": "plink_1Tsubi4GA47N8MPIY5vATzO5", "url": "https://buy.stripe.com/test_4gM9AMbdx3jDdj9f5u3AY02" },
+        { "size": "L",  "slug": "chaqueta-l",  "stock": 5, "paymentLinkId": "plink_1Tsubj4GA47N8MPIEcMwTUQI", "url": "https://buy.stripe.com/test_3cI14gepJdYhend2iI3AY03" },
+        { "size": "XL", "slug": "chaqueta-xl", "stock": 3, "paymentLinkId": "plink_1Tsubk4GA47N8MPIwDr8OodT", "url": "https://buy.stripe.com/test_aFa14g5Td07r2Evf5u3AY04" }
+      ]
+    },
+    {
+      "slug": "jean-lxc",
+      "name": { "es": "SS Denim Jean Hueso", "en": "SS Denim Bone Jean", "pt": "SS Denim Jean Osso" },
+      "accent": "#CFCBC1",
+      "tagline": {
+        "es": "Denim claro, corte holgado",
+        "en": "Light denim, relaxed cut",
+        "pt": "Denim claro, corte solto"
+      },
+      "desc": {
+        "es": ["Horma baggy", "5 bordados: 2 en los bolsillos traseros, 2 en el bajo de cada bota y 1 en el relojero", "Pieza triangular LVCK en cada bota", "Botón grabado con el logo de la marca"],
+        "en": ["Baggy fit", "5 embroideries: 2 on the back pockets, 2 at the hem of each leg and 1 on the coin pocket", "Triangular LVCK panel at each hem", "Embossed button with the brand logo"],
+        "pt": ["Modelagem baggy", "5 bordados: 2 nos bolsos traseiros, 2 na barra de cada perna e 1 no bolso-relógio", "Painel triangular LVCK em cada barra", "Botão gravado com o logo da marca"]
+      },
+      "priceCOP": 189000,
+      "priceCOPPost": 280000,
+      "photos": [
+        { "src": "photos/jean-lxc-front.png", "alt": { "es": "SS Jean Hueso, vista de frente", "en": "SS Bone Jean, front view", "pt": "SS Jean Osso, vista de frente" } },
+        { "src": "photos/jean-lxc-back.png", "alt": { "es": "SS Jean Hueso, vista de espalda", "en": "SS Bone Jean, back view", "pt": "SS Jean Osso, vista de costas" } }
+      ],
+      "sizes": [
+        { "size": "XS", "slug": "jean-xs", "stock": 3, "paymentLinkId": "plink_1Tsubk4GA47N8MPIVwkZNg59", "url": "https://buy.stripe.com/test_cNiaEQa9t2fzdj9f5u3AY05" },
+        { "size": "S",  "slug": "jean-s",  "stock": 5, "paymentLinkId": "plink_1Tsubl4GA47N8MPIKdwmoXQK", "url": "https://buy.stripe.com/test_7sY4gsftN5rL0wn4qQ3AY06" },
+        { "size": "M",  "slug": "jean-m",  "stock": 8, "paymentLinkId": "plink_1Tsubl4GA47N8MPIfCuRfOw9", "url": "https://buy.stripe.com/test_fZu14ga9tg6pbb1aPe3AY07" },
+        { "size": "L",  "slug": "jean-l",  "stock": 5, "paymentLinkId": "plink_1Tsubm4GA47N8MPITxpD2NHs", "url": "https://buy.stripe.com/test_6oU14g3L57zTgvlbTi3AY08" },
+        { "size": "XL", "slug": "jean-xl", "stock": 3, "paymentLinkId": "plink_1Tsubm4GA47N8MPI8g8TTNRJ", "url": "https://buy.stripe.com/test_14AbIUchB2fz0wn8H63AY09" }
       ]
     }
   ]

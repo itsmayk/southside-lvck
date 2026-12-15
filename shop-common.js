@@ -938,9 +938,9 @@
   }
 
   function getTheme() {
-    // dark is the brand default; the system preference is ignored — only a
-    // manual toggle (stored) moves us off dark
-    return document.documentElement.getAttribute("data-theme") || storedTheme() || "dark";
+    // light (hueso) is the brand default; the system preference is ignored —
+    // only a manual toggle (stored) moves us off light
+    return document.documentElement.getAttribute("data-theme") || storedTheme() || "light";
   }
 
   function applyTheme(theme, remember) {
@@ -969,7 +969,7 @@
   }
 
   function initTheme() {
-    // dark by default, regardless of the device; we no longer follow the OS
+    // light by default, regardless of the device; we no longer follow the OS
     // preference — only the manual sun/moon toggle changes the theme
     applyTheme(getTheme(), false);
   }
