@@ -130,6 +130,7 @@
       "soon.eyebrow": "En preparación",
       "soon.title": "Próximamente",
       "soon.sub": "Estamos preparando esta sección. Vuelve pronto.",
+      "promo.text": "Precio especial por inauguración y Navidad — ¡hasta el 7 de enero!",
       "lang.pick": "Elige tu idioma",
       "cur.title": "Elige tu moneda",
       "cur.search": "Buscar moneda…",
@@ -329,6 +330,7 @@
       "soon.eyebrow": "In the works",
       "soon.title": "Coming soon",
       "soon.sub": "We're putting this section together. Check back soon.",
+      "promo.text": "Special opening & Christmas price — until January 7!",
       "lang.pick": "Choose your language",
       "cur.title": "Choose your currency",
       "cur.search": "Search currency…",
@@ -528,6 +530,7 @@
       "soon.eyebrow": "Em preparação",
       "soon.title": "Em breve",
       "soon.sub": "Estamos preparando esta seção. Volte em breve.",
+      "promo.text": "Preço especial de inauguração e Natal — até 7 de janeiro!",
       "lang.pick": "Escolha seu idioma",
       "cur.title": "Escolha sua moeda",
       "cur.search": "Buscar moeda…",
@@ -1392,6 +1395,47 @@
     update();
   }
 
+  /* Promo ribbon above everything — a scrolling marquee announcing the
+     opening + Christmas price. Injected as the very first element of <body>
+     so it sits over the sticky header; it scrolls away with the page like a
+     normal banner. Seasonal — remove the initPromoBar() call (or the markup)
+     once the promo ends on Jan 7. Honors prefers-reduced-motion. */
+  var PROMO_ID = "ss-promo";
+  function promoFill() {
+    var el = document.getElementById(PROMO_ID);
+    if (!el) return;
+    var msg = t("promo.text", getLang());
+    // one group = the message repeated a few times with a diamond separator,
+    // so even a wide screen is covered; two identical groups make the loop seamless
+    var unit = msg + " ✦ ";
+    var group = "";
+    for (var i = 0; i < 4; i++) group += unit;
+    var track = el.querySelector(".ss-promo-track");
+    if (!track) return;
+    track.innerHTML = "";
+    var a = document.createElement("span");
+    a.className = "ss-promo-g";
+    a.textContent = group;
+    var b = document.createElement("span");
+    b.className = "ss-promo-g";
+    b.setAttribute("aria-hidden", "true");
+    b.textContent = group;
+    track.appendChild(a);
+    track.appendChild(b);
+    el.setAttribute("aria-label", msg);
+  }
+  function initPromoBar() {
+    if (document.getElementById(PROMO_ID)) { promoFill(); return; }
+    var bar = document.createElement("div");
+    bar.id = PROMO_ID;
+    bar.className = "ss-promo";
+    bar.setAttribute("role", "status");
+    bar.innerHTML = '<div class="ss-promo-track"></div>';
+    var body = document.body || document.documentElement;
+    body.insertBefore(bar, body.firstChild);
+    promoFill();
+  }
+
   /* Seasonal Santa hat on the logo, tilted toward the left. Inlined so its
      red/white survive the logo's invert filter (which only touches .mark img).
      Remove this call (or the .xmas-hat CSS) after the season. */
@@ -2144,11 +2188,12 @@
   });
   global.addEventListener("lvck:cart", updateCartCount);
   global.addEventListener("lvck:currency", function () { if (cartIsOpen()) renderCart(); repriceSetSheet(); });
-  global.addEventListener("lvck:lang", function () { updateCartCount(); if (cartIsOpen()) renderCart(); if (setSheetOpen()) repriceSetSheet(); });
+  global.addEventListener("lvck:lang", function () { updateCartCount(); promoFill(); if (cartIsOpen()) renderCart(); if (setSheetOpen()) repriceSetSheet(); });
 
   // called by every page once its own markup exists
   function boot(afterLang) {
     initTheme();
+    initPromoBar();
     initCountdown();
     initCompactHeader();
     initXmasHat();

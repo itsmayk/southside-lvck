@@ -1303,6 +1303,41 @@ h1.display {
 .soon-sub { color: var(--muted); font-size: clamp(15px, 2.4vw, 18px);
   line-height: 1.6; margin: 0; }
 
+/* ---- promo ribbon (seasonal: opening + Christmas price, until Jan 7) ----
+   Full-bleed marquee injected as the first element of <body>, so it reads
+   above the header. Two identical groups scroll by -50% for a seamless loop. */
+.ss-promo {
+  position: relative;
+  z-index: 60;
+  overflow: hidden;
+  background: #B03A2E;
+  color: #F7F4EE;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+.ss-promo-track {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  will-change: transform;
+  animation: ss-promo-scroll 30s linear infinite;
+}
+.ss-promo-g {
+  display: inline-block;
+  padding: 7px 0;
+  font-family: "Cinzel", "Times New Roman", serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@keyframes ss-promo-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-promo-track { animation: none; }
+}
+
 /* ---- liquid-glass topbar (opt-in via .topbar.glass; used on About + Gallery) ----
    floats over the page grain: rounded, heavily blurred and translucent so the
    background texture reads straight through it and the whole bar feels liquid. */
