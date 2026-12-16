@@ -28,7 +28,8 @@
       "priceCOPPost": 340000,
       "photos": [
         { "src": "photos/chaqueta-negra-front.png", "alt": { "es": "SS Chaqueta Gris Humo, vista de frente", "en": "SS Smoke Gray Jacket, front view", "pt": "SS Jaqueta Cinza Fumê, vista de frente" } },
-        { "src": "photos/chaqueta-negra-back.png", "alt": { "es": "SS Chaqueta Gris Humo, vista de espalda", "en": "SS Smoke Gray Jacket, back view", "pt": "SS Jaqueta Cinza Fumê, vista de costas" } }
+        { "src": "photos/chaqueta-negra-back.png", "alt": { "es": "SS Chaqueta Gris Humo, vista de espalda", "en": "SS Smoke Gray Jacket, back view", "pt": "SS Jaqueta Cinza Fumê, vista de costas" } },
+        { "src": "photos/set-gris-humo.jpg", "alt": { "es": "Set Gris Humo en modelo, vista de espalda", "en": "Smoke Gray set on model, back view", "pt": "Set Cinza Fumê no modelo, vista de costas" } }
       ],
       "sizes": [
         { "size": "XS", "slug": "chaqueta-negra-xs", "stock": 3, "paymentLinkId": "plink_1Tsubh4GA47N8MPIj88Eb0dw", "url": "https://buy.stripe.com/test_00wdR20yT8DX1ArbTi3AY00" },
@@ -56,7 +57,8 @@
       "priceCOPPost": 280000,
       "photos": [
         { "src": "photos/jean-negro-front.png", "alt": { "es": "SS Jean Gris Humo, vista de frente", "en": "SS Smoke Gray Jean, front view", "pt": "SS Jean Cinza Fumê, vista de frente" } },
-        { "src": "photos/jean-negro-back.png", "alt": { "es": "SS Jean Gris Humo, vista de espalda", "en": "SS Smoke Gray Jean, back view", "pt": "SS Jean Cinza Fumê, vista de costas" } }
+        { "src": "photos/jean-negro-back.png", "alt": { "es": "SS Jean Gris Humo, vista de espalda", "en": "SS Smoke Gray Jean, back view", "pt": "SS Jean Cinza Fumê, vista de costas" } },
+        { "src": "photos/set-gris-humo.jpg", "alt": { "es": "Set Gris Humo en modelo, vista de espalda", "en": "Smoke Gray set on model, back view", "pt": "Set Cinza Fumê no modelo, vista de costas" } }
       ],
       "sizes": [
         { "size": "XS", "slug": "jean-negro-xs", "stock": 3, "paymentLinkId": "plink_1Tsubk4GA47N8MPIVwkZNg59", "url": "https://buy.stripe.com/test_cNiaEQa9t2fzdj9f5u3AY05" },

@@ -145,6 +145,29 @@
   .p-flip-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease); }
   .p-flip-btn.on svg { transform: rotate(180deg); }
 
+  /* extra flat photos (gallery index >= 2, e.g. the editorial set shot) —
+     shown in place of the flip card when its thumbnail is picked */
+  .p-extra {
+    position: absolute; inset: 0; z-index: 2; display: none;
+    align-items: center; justify-content: center;
+  }
+  .p-extra img {
+    width: 100%; height: 100%; object-fit: contain; border-radius: inherit;
+    filter: drop-shadow(0 18px 22px rgba(10, 10, 10, 0.20));
+  }
+  :root[data-theme="dark"] .p-extra img { filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.5)); }
+
+  /* thumbnail strip (only when a product has 3+ photos) */
+  .p-thumbs { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+  .p-thumb {
+    width: 44px; height: 56px; padding: 0; border-radius: 8px; overflow: hidden;
+    cursor: pointer; background: transparent; border: 1px solid var(--glass-edge);
+    opacity: 0.5; transition: opacity 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .p-thumb:hover { opacity: 0.85; }
+  .p-thumb.on { opacity: 1; border-color: var(--ink); }
+  .p-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
   .zoom-note {
     margin-top: 10px;
     font-size: 10px;
@@ -649,6 +672,7 @@
     var stage = el("div", "stage");
     var lang = LVCK.getLang() || "es";
     var photos = product.photos || [];
+    var N = photos.length;
 
     var flip = el("div", "p-flip");
     var fbtn = null;
@@ -669,7 +693,7 @@
     flip.appendChild(front);
 
     // back face (photos[1]) when present
-    var hasBack = photos.length > 1;
+    var hasBack = N > 1;
     if (hasBack) {
       var back = el("div", "p-face back");
       var bimg = new Image();
@@ -684,6 +708,21 @@
     inner.appendChild(flip);
     stage.appendChild(inner);
 
+    // extra flat photos (index >= 2), e.g. the editorial set shot — they sit over
+    // the flip card and are revealed by their thumbnail instead of the flip
+    var extras = [];
+    for (var k = 2; k < N; k++) {
+      var ex = el("div", "p-extra");
+      var eximg = new Image();
+      eximg.src = photos[k].src;
+      eximg.alt = photos[k].alt[lang] || photos[k].alt.es;
+      eximg.draggable = false;
+      eximg.loading = "lazy";
+      ex.appendChild(eximg);
+      stage.appendChild(ex);
+      extras.push(ex);
+    }
+
     if (hasBack) {
       // ↻ turn-around control (same idea as the selector's flip button)
       fbtn = el("button", "p-flip-btn");
@@ -692,27 +731,64 @@
       fbtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>';
       fbtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        setFlipped(!flip.classList.contains("flipped"));
+        showView(flip.classList.contains("flipped") ? 0 : 1);
       });
       stage.appendChild(fbtn);
+    }
 
-      // swipe flips on touch (hover handles desktop via CSS)
+    // which photo is showing: 0 = front, 1 = back, 2+ = an extra flat photo.
+    // The flip card handles 0/1 (hover + ↻); extras hide the card and show flat.
+    var current = 0;
+    var thumbs = [];
+    function showView(i) {
+      if (i < 0) i = 0;
+      if (i > N - 1) i = N - 1;
+      current = i;
+      var isExtra = i >= 2;
+      inner.style.visibility = isExtra ? "hidden" : "";
+      if (fbtn) fbtn.style.display = isExtra ? "none" : "";
+      extras.forEach(function (ex, xi) { ex.style.display = (isExtra && xi === i - 2) ? "flex" : "none"; });
+      if (!isExtra) setFlipped(i === 1);
+      thumbs.forEach(function (t, ti) { t.classList.toggle("on", ti === i); });
+    }
+
+    col.appendChild(stage);
+
+    // thumbnail strip, only worth showing with 3+ photos
+    if (N > 2) {
+      var thumbWrap = el("div", "p-thumbs");
+      photos.forEach(function (p, i) {
+        var tb = el("button", "p-thumb");
+        tb.type = "button";
+        tb.setAttribute("aria-label", "Ver foto " + (i + 1));
+        var tim = new Image();
+        tim.src = p.src;
+        tim.alt = "";
+        tb.appendChild(tim);
+        tb.addEventListener("click", function () { showView(i); });
+        thumbWrap.appendChild(tb);
+        thumbs.push(tb);
+      });
+      col.appendChild(thumbWrap);
+    }
+
+    // swipe moves across all photos on touch (hover handles the flip on desktop)
+    if (N > 1) {
       var startX = null;
       stage.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
       stage.addEventListener("touchend", function (e) {
         if (startX === null) return;
         var dx = e.changedTouches[0].clientX - startX;
         startX = null;
-        if (Math.abs(dx) > 40) setFlipped(!flip.classList.contains("flipped"));
+        if (Math.abs(dx) > 40) showView(current + (dx < 0 ? 1 : -1));
       }, { passive: true });
     }
-
-    col.appendChild(stage);
 
     var note = el("div", "zoom-note");
     note.setAttribute("data-i18n", "shop.swipeHint");
     col.appendChild(note);
 
+    showView(0);
     return col;
   }
 
