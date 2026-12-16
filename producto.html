@@ -467,17 +467,14 @@
     font-family: 'Cinzel', serif; text-transform: uppercase;
     letter-spacing: 0.16em; font-size: 11px; color: var(--muted);
   }
-  /* price-forward set link: the $369.000 is the hero, $409.000 struck beside it */
+  /* set price callout — NOT a button: just the text, $369.000 the hero with the
+     $409.000 struck through on a diagonal beside it */
   .buy-set-link {
-    display: flex; flex-direction: column; align-items: center; gap: 5px;
-    width: 100%; margin-top: 10px;
-    padding: 14px 20px;
-    border: 1px solid var(--hairline); border-radius: 12px;
-    background: none; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: 100%; margin-top: 18px;
+    padding: 0; border: none; background: none; color: var(--ink);
     cursor: pointer;
-    transition: border-color 0.2s var(--ease);
   }
-  .buy-set-link:hover { border-color: var(--ink); }
   .buy-set-lead {
     font-family: 'Cinzel', serif; text-transform: uppercase;
     letter-spacing: 0.18em; font-size: 10px; color: var(--muted);
@@ -486,7 +483,11 @@
     display: inline-flex; align-items: baseline; gap: 10px;
     font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
   }
-  .buy-set-was { text-decoration: line-through; color: var(--muted); font-size: 14px; }
+  /* diagonal strike (corner to corner) rather than the default flat line-through */
+  .buy-set-was {
+    color: var(--muted); font-size: 14px; text-decoration: none;
+    background-image: linear-gradient(to top right, transparent calc(50% - 0.9px), currentColor calc(50% - 0.9px), currentColor calc(50% + 0.9px), transparent calc(50% + 0.9px));
+  }
   .buy-set-now { color: #B03A2E; font-weight: 700; font-size: 23px; }
 
   /* "Completa el set" module (reuses .set-price-* + .size-chip from shop.css) */
