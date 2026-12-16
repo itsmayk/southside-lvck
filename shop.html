@@ -314,11 +314,21 @@
     border-color: color-mix(in srgb, var(--ink) 34%, transparent);
     background: color-mix(in srgb, var(--ink) 6%, var(--glass));
   }
-  .sel-set-btn { margin-top: 10px; }
+  .sel-set-btn { margin-top: 12px; }
   .sel-set-btn .ss-plus { font-size: 14px; line-height: 0; opacity: 0.65; }
-  /* set price shown between "Ver" and "Agregar el set" — same type as the garment
-     price, with the struck original beside the discounted set price */
-  .sel-readout .sel-set-price { margin-top: 15px; font-size: 15px; }
+  /* under "Ver": a lowercase "ó", then "Lleva el set por", then the set price —
+     the price reuses the garment .price/.was/.now styling for consistency */
+  .sel-set-or {
+    margin-top: 12px; text-align: center;
+    font-family: 'Times New Roman', Times, serif; font-style: italic;
+    font-size: 16px; color: var(--muted);
+  }
+  .sel-set-lead {
+    margin-top: 8px; text-align: center;
+    font-family: 'Cinzel', serif; text-transform: uppercase;
+    letter-spacing: 0.16em; font-size: 10px; color: var(--muted);
+  }
+  .sel-readout .sel-set-price { margin-top: 4px; font-size: 15px; }
   .sel-readout .sel-set-price .now { color: var(--ink); font-weight: 600; }
   /* a soft red breathing ring to catch the eye without shouting */
   @media (prefers-reduced-motion: no-preference) {
@@ -570,7 +580,7 @@
    centred piece or its CTA opens that product's page to pick a size and pay. */
 (function () {
   var section = document.getElementById("shop-selector");
-  var stage, rail, readout, nameEl, priceEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl, setPriceEl, flipBtn;
+  var stage, rail, readout, nameEl, priceEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl, setPriceEl, setOrEl, setLeadEl, flipBtn;
   var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var audioCtx = null, soundOff = false;
   try { soundOff = localStorage.getItem("ss-sound") === "off"; } catch (e) {}
@@ -684,8 +694,16 @@
     ctaEl = document.createElement("a"); ctaEl.className = "btn";
     ctaLabel = LVCK.btnLabel(ctaEl);
     ctaLabel.setAttribute("data-i18n", "shop.view");
-    // set price, between "Ver" and "Agregar el set": $409.000 struck → $369.000,
-    // reusing the same .price/.was/.now styling as the garment price above it
+    // under "Ver": "ó" / "Lleva el set por" / the set price ($409.000 → $369.000),
+    // the price reusing the same .price/.was/.now styling as the garment price
+    setOrEl = document.createElement("div");
+    setOrEl.className = "sel-set-or";
+    setOrEl.setAttribute("data-i18n", "set.or");
+    setOrEl.hidden = true;
+    setLeadEl = document.createElement("div");
+    setLeadEl.className = "sel-set-lead";
+    setLeadEl.setAttribute("data-i18n", "set.leadFor");
+    setLeadEl.hidden = true;
     setPriceEl = document.createElement("div");
     setPriceEl.className = "price sel-set-price";
     setPriceEl.hidden = true;
@@ -702,6 +720,8 @@
     readout.appendChild(nameEl);
     readout.appendChild(priceEl);
     readout.appendChild(ctaEl);
+    readout.appendChild(setOrEl);
+    readout.appendChild(setLeadEl);
     readout.appendChild(setPriceEl);
     readout.appendChild(setEl);
     section.appendChild(readout);
@@ -857,9 +877,12 @@
         if (setPriceEl) {
           var showSet = inSet && !sold;
           var base = showSet ? shopSetBaseCop(p) : 0;
+          var hasSet = showSet && base > 0;
           var save = showSet ? shopSetSaveCop(p) : 0;
-          setPriceEl.hidden = !(showSet && base > 0);
-          if (showSet && base > 0) {
+          if (setOrEl) setOrEl.hidden = !hasSet;
+          if (setLeadEl) setLeadEl.hidden = !hasSet;
+          setPriceEl.hidden = !hasSet;
+          if (hasSet) {
             if (save > 0) {
               setPriceEl.innerHTML = '<s class="was"></s><span class="now"></span>';
               setPriceEl.querySelector(".was").textContent = LVCK.money(base, lang);
