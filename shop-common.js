@@ -261,6 +261,7 @@
 
       "set.title": "Completa el set",
       "set.add": "Agregar el set",
+      "set.lead": "Llévate el set completo",
       "set.addPartner": "Agregar",
       "set.discountLbl": "Descuento del set",
       "set.priceLbl": "Set",
@@ -463,6 +464,7 @@
 
       "set.title": "Complete the set",
       "set.add": "Add the set",
+      "set.lead": "Get the full set",
       "set.addPartner": "Add",
       "set.discountLbl": "Set discount",
       "set.priceLbl": "Set",
@@ -665,6 +667,7 @@
 
       "set.title": "Complete o conjunto",
       "set.add": "Adicionar o conjunto",
+      "set.lead": "Leve o conjunto completo",
       "set.addPartner": "Adicionar",
       "set.discountLbl": "Desconto do conjunto",
       "set.priceLbl": "Conjunto",
