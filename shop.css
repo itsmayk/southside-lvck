@@ -1337,9 +1337,9 @@ h1.display {
 @media (prefers-reduced-motion: reduce) {
   .ss-promo-track { animation: none; }
 }
-/* a touch smaller on phones */
+/* smaller on phones */
 @media (max-width: 600px) {
-  .ss-promo-g { font-size: 10px; letter-spacing: 0.1em; }
+  .ss-promo-g { font-size: 8.5px; letter-spacing: 0.08em; padding: 6px 0; }
 }
 
 /* ---- liquid-glass topbar (opt-in via .topbar.glass; used on About + Gallery) ----
