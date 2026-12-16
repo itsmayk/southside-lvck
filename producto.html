@@ -453,6 +453,11 @@
   .also .p { font-family: 'Times New Roman', Times, serif; font-size: 15px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 
   /* secondary "add the set" action directly under the buy button */
+  .buy-or {
+    margin-top: 10px; text-align: center;
+    font-family: 'Cinzel', serif; text-transform: uppercase;
+    letter-spacing: 0.16em; font-size: 11px; color: var(--muted);
+  }
   .buy-set-link {
     display: block; width: 100%; margin-top: 10px;
     padding: 13px 20px;
@@ -874,6 +879,13 @@
     // sizes + the −% discount). Only when this garment belongs to a set.
     var setId = currentSetId();
     if (setId) {
+      // a small "o" makes it plain that the set is an alternative, not a
+      // requirement (a customer once thought buying the set was mandatory)
+      var orSep = el("div", "buy-or");
+      orSep.setAttribute("data-i18n", "p.or");
+      orSep.textContent = LVCK.t("p.or", lang);
+      col.appendChild(orSep);
+
       var setLink = el("button", "buy-set-link");
       setLink.type = "button";
       setLink.innerHTML = '<span data-i18n="set.add">' + LVCK.t("set.add", lang) + '</span><span class="buy-set-off"></span>';
