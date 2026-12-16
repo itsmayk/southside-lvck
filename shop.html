@@ -579,7 +579,19 @@
   var postLaunch = false;           // shop-config.postLaunch: false = launch price, true = post-launch
   var shopSets = [];                // shop-config.sets — colorway jacket+jean pairs
   var shopSetPct = 0;               // set discount %, from config at build time (0 while holiday promo runs)
+  var shopSetFixed = 0;             // fixed COP off a complete set (takes precedence over the %)
   function activeCop(p) { return Number(postLaunch ? p.priceCOPPost : p.priceCOP) || 0; }
+  // COP a complete set saves (fixed promo amount when set, else the %)
+  function shopSetSaveCop(p) {
+    var sid = setIdFor(p.slug); if (!sid) return 0;
+    var def = shopSets.filter(function (s) { return s.id === sid; })[0]; if (!def) return 0;
+    var m = def.members || [];
+    var pa = products.filter(function (x) { return x.slug === m[0]; })[0];
+    var pb = products.filter(function (x) { return x.slug === m[1]; })[0];
+    if (!pa || !pb) return 0;
+    var base = activeCop(pa) + activeCop(pb);
+    return shopSetFixed > 0 ? Math.min(base, shopSetFixed) : Math.round(shopSetPct / 100 * base);
+  }
   function setIdFor(slug) {
     for (var i = 0; i < shopSets.length; i++) if ((shopSets[i].members || []).indexOf(slug) !== -1) return shopSets[i].id;
     return null;
@@ -614,7 +626,9 @@
     shopSets = config.sets || [];
     // set discount straight from the config in hand, so the "−%" badge is right
     // on first paint (not waiting for shop-common's cart config to load).
-    shopSetPct = (Number(config.holidayDiscountPct) || 0) > 0 ? 0 : (Number(config.setDiscountPct) || 0);
+    var holidayOn = (Number(config.holidayDiscountPct) || 0) > 0;
+    shopSetPct = holidayOn ? 0 : (Number(config.setDiscountPct) || 0);
+    shopSetFixed = holidayOn ? 0 : (Number(config.setDiscountCOP) || 0);
     N = products.length;
 
     // crossfade: blur+fade the loader out while the header mark fades in; the
@@ -828,7 +842,8 @@
         setEl.hidden = !inSet;
         var off = setEl.querySelector(".ss-off");
         if (off) {
-          if (inSet && shopSetPct > 0) { off.hidden = false; off.textContent = "−" + shopSetPct + "%"; }
+          var saveCop = inSet && !sold ? shopSetSaveCop(p) : 0;
+          if (saveCop > 0) { off.hidden = false; off.textContent = "−" + LVCK.money(saveCop, lang); }
           else { off.hidden = true; }
         }
       }

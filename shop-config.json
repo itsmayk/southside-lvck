@@ -1,7 +1,8 @@
 {
   "_comment": "Prices are defined in COP (base currency — Colombia is the primary market). postLaunch:false shows the launch price (priceCOP); flip to true to switch to priceCOPPost. Bold charges priceCOP exactly. Every other currency (incl. USD) is a live-rate reference derived from the COP price and charm-rounded for display.",
   "postLaunch": false,
-  "_setsComment": "A 'set' is the jacket + jean of one colorway. When both members are in the cart, setDiscountPct comes off the two garments (applied in the cart drawer AND recomputed server-side in api/checkout.js, so what Bold charges matches).",
+  "_setsComment": "A 'set' is the jacket + jean of one colorway. When both members are in the cart the set is discounted (applied in the cart drawer AND recomputed server-side in api/checkout.js, so what Bold charges matches). setDiscountCOP (a fixed COP off the complete set) takes precedence over setDiscountPct when > 0; both our sets sum to 409.000, so 40.000 off = a 369.000 promo set. Set setDiscountCOP to 0 to fall back to the percentage.",
+  "setDiscountCOP": 40000,
   "setDiscountPct": 10,
   "_holidayComment": "Christmas promo: holidayDiscountPct comes off EVERY garment's price (shown AND charged by Bold). While > 0 the set discount is paused so they don't stack. Set to 0 to end the promo.",
   "holidayDiscountPct": 0,

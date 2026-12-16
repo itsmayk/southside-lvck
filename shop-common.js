@@ -268,6 +268,7 @@
       "set.complete": "Set completo",
       "set.pickPartnerSize": "Elige la talla",
       "cart.setNudge": "Completa tu set y obtén",
+      "cart.setNudgeSave": "Completa tu set y ahorra",
       "cart.setOptional": "(Opcional)",
 
       "ty.eyebrow": "Pedido confirmado",
@@ -469,6 +470,7 @@
       "set.complete": "Set complete",
       "set.pickPartnerSize": "Pick a size",
       "cart.setNudge": "Complete your set and get",
+      "cart.setNudgeSave": "Complete your set and save",
       "cart.setOptional": "(Optional)",
 
       "ty.eyebrow": "Order confirmed",
@@ -670,6 +672,7 @@
       "set.complete": "Conjunto completo",
       "set.pickPartnerSize": "Escolha o tamanho",
       "cart.setNudge": "Complete seu conjunto e ganhe",
+      "cart.setNudgeSave": "Complete seu conjunto e economize",
       "cart.setOptional": "(Opcional)",
 
       "ty.eyebrow": "Pedido confirmado",
@@ -1570,6 +1573,13 @@
      AND recomputed identically in api/checkout.js, so what Bold charges matches. */
   function setDefs() { return (cartCfg && cartCfg.sets) || []; }
   function setDiscountPct() { return holidayPctVal > 0 ? 0 : (Number(cartCfg && cartCfg.setDiscountPct) || 0); }
+  function setFixedCop() { return holidayPctVal > 0 ? 0 : (Number(cartCfg && cartCfg.setDiscountCOP) || 0); }
+  // COP off a complete set: a fixed promo amount when set, else the percentage.
+  // Mirrors api/checkout.js setDiscCop() so the displayed set price == Bold's charge.
+  function setDiscountCop(baseCop) {
+    var fixed = setFixedCop();
+    return fixed > 0 ? Math.min(baseCop, fixed) : Math.round(setDiscountPct() / 100 * baseCop);
+  }
   function setDefFor(slug) {
     var defs = setDefs();
     for (var i = 0; i < defs.length; i++) if ((defs[i].members || []).indexOf(slug) !== -1) return defs[i];
@@ -1588,8 +1598,8 @@
   function cartSetSummary() {
     var out = { completeCount: 0, discountCOP: 0, halfSets: [] };
     if (!cartCfg) return out;
-    var pct = setDiscountPct();
-    if (!pct) return out;
+    if (holidayPctVal > 0) return out;                 // set discount paused during the holiday promo
+    if (!setFixedCop() && !setDiscountPct()) return out; // no set discount configured
     var counts = {};
     cartRead().forEach(function (it) { counts[it.product] = (counts[it.product] || 0) + 1; });
     setDefs().forEach(function (def) {
@@ -1601,7 +1611,7 @@
         var pa = cartProduct(m[0]), pb = cartProduct(m[1]);
         if (pa && pb) {
           out.completeCount += k;
-          out.discountCOP += k * Math.round(pct / 100 * (cartActiveCop(pa) + cartActiveCop(pb)));
+          out.discountCOP += k * setDiscountCop(cartActiveCop(pa) + cartActiveCop(pb));
         }
       }
       if ((cA > 0) !== (cB > 0)) {   // exactly one member present
@@ -2005,14 +2015,21 @@
     var wrap = document.createElement("div");
     wrap.className = "cart-nudge";
 
-    // "✦ Completa tu set y obtén [10%] (Opcional)" — the % in a red badge, and
-    // the (Opcional) note because a customer thought the set was required to buy
+    // "✦ Completa tu set y ahorra [$40.000] (Opcional)" — the saving in a red
+    // badge, and the (Opcional) note because a customer thought the set was required
+    var sdef = setDefFor(partner.slug);
+    var saveCop = 0;
+    if (sdef) {
+      var mm = sdef.members || [];
+      var pA = cartProduct(mm[0]), pB = cartProduct(mm[1]);
+      if (pA && pB) saveCop = setDiscountCop(cartActiveCop(pA) + cartActiveCop(pB));
+    }
     var eb = document.createElement("div");
     eb.className = "cart-nudge-eyebrow";
-    eb.appendChild(document.createTextNode("✦ " + t("cart.setNudge", lang) + " "));
+    eb.appendChild(document.createTextNode("✦ " + t("cart.setNudgeSave", lang) + " "));
     var pctBadge = document.createElement("span");
     pctBadge.className = "cart-nudge-pct";
-    pctBadge.textContent = setDiscountPct() + "%";
+    pctBadge.textContent = cartLinePrice(saveCop, lang);
     eb.appendChild(pctBadge);
     var optNote = document.createElement("span");
     optNote.className = "cart-nudge-optional";
@@ -2066,7 +2083,7 @@
     if (holidayPct() > 0) {
       return { original: money(base, lang), discounted: money(now, lang), save: money(base - now, lang), hasDiscount: true, holiday: true };
     }
-    var dc = Math.round(setDiscountPct() / 100 * now);
+    var dc = setDiscountCop(now);
     return { original: money(now, lang), discounted: money(now - dc, lang), save: money(dc, lang), hasDiscount: dc > 0, holiday: false };
   }
 

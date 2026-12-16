@@ -469,6 +469,8 @@
   }
   .buy-set-link:hover { border-color: var(--ink); }
   .buy-set-off { color: var(--muted); }
+  .buy-set-was { text-decoration: line-through; color: var(--muted); }
+  .buy-set-now { color: var(--ink); margin-left: 4px; }
 
   /* "Completa el set" module (reuses .set-price-* + .size-chip from shop.css) */
   .set-mod-card { max-width: 640px; }
@@ -889,8 +891,7 @@
       var setLink = el("button", "buy-set-link");
       setLink.type = "button";
       setLink.innerHTML = '<span data-i18n="set.add">' + LVCK.t("set.add", lang) + '</span><span class="buy-set-off"></span>';
-      var off = setPct();
-      if (off) setLink.querySelector(".buy-set-off").textContent = " · −" + off + "%";
+      renderBuySetOff(setLink);
       setLink.addEventListener("click", function () { LVCK.openSetSheet(setId); });
       col.appendChild(setLink);
     }
@@ -1308,6 +1309,31 @@
     return null;
   }
   function setPct() { return LVCK.holidayPct() > 0 ? 0 : (Number(shopConfig && shopConfig.setDiscountPct) || 0); }
+  function setFixedCop() { return LVCK.holidayPct() > 0 ? 0 : (Number(shopConfig && shopConfig.setDiscountCOP) || 0); }
+  // COP off a complete set — fixed promo amount when set, else the percentage.
+  // Mirrors shop-common/api so the shown set price == what Bold charges.
+  function setDiscCop(base) {
+    var f = setFixedCop();
+    return f > 0 ? Math.min(base, f) : Math.round(setPct() / 100 * base);
+  }
+  // the quick "Agregar el set" link under the buy button: shows the set price
+  // struck → discounted (no "−%"), reactive to currency/lang like the rest
+  function renderBuySetOff(link) {
+    if (!link) return;
+    var lang = LVCK.getLang() || "es";
+    var lbl = link.querySelector('[data-i18n="set.add"]'); if (lbl) lbl.textContent = LVCK.t("set.add", lang);
+    var off = link.querySelector(".buy-set-off"); if (!off) return;
+    var partner = partnerProduct();
+    var base = partner ? (activeCop(product) + activeCop(partner)) : 0;
+    var d = partner ? setDiscCop(base) : 0;
+    if (d > 0) {
+      off.innerHTML = ' · <s class="buy-set-was"></s> <span class="buy-set-now"></span>';
+      off.querySelector(".buy-set-was").textContent = LVCK.money(base, lang);
+      off.querySelector(".buy-set-now").textContent = LVCK.money(base - d, lang);
+    } else {
+      off.textContent = "";
+    }
+  }
   function currentSetId() {
     if (!shopConfig || !product) return null;
     var sets = shopConfig.sets || [];
@@ -1391,7 +1417,7 @@
       line.querySelector(".set-price-orig").textContent = LVCK.money(base, lang);
       line.querySelector(".set-price-now").textContent = LVCK.money(now, lang);
     } else {
-      var d = Math.round(setPct() / 100 * base);
+      var d = setDiscCop(base);
       if (d > 0) {
         line.innerHTML =
           '<span class="set-price-orig"></span><span class="set-price-now"></span><span class="set-price-save"></span>';
@@ -1586,6 +1612,7 @@
     refreshShipping();
 
     updateSetModule();
+    renderBuySetOff(document.querySelector(".buy-set-link"));
   }
 
   /* One-shot "this flame is a button" nudge, only the first time anyone opens a

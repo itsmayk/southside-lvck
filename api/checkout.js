@@ -123,11 +123,16 @@ module.exports = async function handler(req, res) {
     // Complete sets in this order earn setDiscountPct off the two garments. Same
     // rule as the cart drawer (k = min member line counts), recomputed here so the
     // amount Bold charges matches what the shopper saw.
+    // A fixed COP off a complete set (promo) takes precedence over the percentage;
+    // both are paused while the holiday promo runs. setDiscCop() is the single
+    // source of truth, mirrored by the client so Bold charges what the shopper saw.
+    const setFixedCOP = HOLIDAY_PCT > 0 ? 0 : (Number(config.setDiscountCOP) || 0);
     const setPct = HOLIDAY_PCT > 0 ? 0 : (Number(config.setDiscountPct) || 0);
+    const setDiscCop = (copSum) => setFixedCOP > 0 ? Math.min(copSum, setFixedCOP) : Math.round(setPct / 100 * copSum);
     const countBySlug = {};
     lines.forEach((l) => { countBySlug[l.product.slug] = (countBySlug[l.product.slug] || 0) + 1; });
     const completeSets = [];
-    if (setPct > 0) {
+    if (setPct > 0 || setFixedCOP > 0) {
       for (const s of (config.sets || [])) {
         const mem = s.members || [];
         if (mem.length < 2) continue;
@@ -147,7 +152,7 @@ module.exports = async function handler(req, res) {
       for (const l of lines) productCOP += sellCop(activeCop(l.product));
       let setDiscountCOP = 0;
       for (const cs of completeSets) {
-        setDiscountCOP += cs.k * Math.round(setPct / 100 * (activeCop(cs.pA) + activeCop(cs.pB)));
+        setDiscountCOP += cs.k * setDiscCop(activeCop(cs.pA) + activeCop(cs.pB));
       }
       // shipping: per-department Interrapidísimo rate when set, else the flat
       // default; freeShipping (promo) overrides to 0
@@ -189,7 +194,7 @@ module.exports = async function handler(req, res) {
     let productUSD = 0;
     for (const l of lines) productUSD += sellCop(activeCop(l.product)) / rate;
     let setDiscountUSD = 0;
-    for (const cs of completeSets) setDiscountUSD += cs.k * (setPct / 100) * (activeCop(cs.pA) + activeCop(cs.pB)) / rate;
+    for (const cs of completeSets) setDiscountUSD += cs.k * setDiscCop(activeCop(cs.pA) + activeCop(cs.pB)) / rate;
     productUSD = round2(productUSD); setDiscountUSD = round2(setDiscountUSD);
     const shippingUSD = Number(body.shippingAmount) || 0; // quoted earlier by /api/quote
     const totalUSD = round2(productUSD - setDiscountUSD + shippingUSD);
