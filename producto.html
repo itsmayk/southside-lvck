@@ -467,28 +467,16 @@
     font-family: 'Cinzel', serif; text-transform: uppercase;
     letter-spacing: 0.16em; font-size: 11px; color: var(--muted);
   }
-  /* set price callout — NOT a button: just the text, $369.000 the hero with the
-     $409.000 struck through on a diagonal beside it */
   .buy-set-link {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    width: 100%; margin-top: 18px;
-    padding: 0; border: none; background: none; color: var(--ink);
+    display: block; width: 100%; margin-top: 10px;
+    padding: 13px 20px;
+    border: 1px solid var(--hairline); border-radius: 12px;
+    background: none; color: var(--ink);
+    font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.16em; font-size: 11px;
     cursor: pointer;
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
   }
-  .buy-set-lead {
-    font-family: 'Cinzel', serif; text-transform: uppercase;
-    letter-spacing: 0.18em; font-size: 10px; color: var(--muted);
-  }
-  .buy-set-prices {
-    display: inline-flex; align-items: baseline; gap: 10px;
-    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
-  }
-  /* diagonal strike (corner to corner) rather than the default flat line-through */
-  .buy-set-was {
-    color: var(--muted); font-size: 14px; text-decoration: none;
-    background-image: linear-gradient(to top right, transparent calc(50% - 0.9px), currentColor calc(50% - 0.9px), currentColor calc(50% + 0.9px), transparent calc(50% + 0.9px));
-  }
-  .buy-set-now { color: #B03A2E; font-weight: 700; font-size: 23px; }
+  .buy-set-link:hover { border-color: var(--ink); }
 
   /* "Completa el set" module (reuses .set-price-* + .size-chip from shop.css) */
   .set-mod-card { max-width: 640px; }
@@ -908,10 +896,8 @@
 
       var setLink = el("button", "buy-set-link");
       setLink.type = "button";
-      setLink.innerHTML =
-        '<span class="buy-set-lead" data-i18n="set.lead">' + LVCK.t("set.lead", lang) + '</span>' +
-        '<span class="buy-set-prices"><s class="buy-set-was"></s><span class="buy-set-now"></span></span>';
-      renderBuySetOff(setLink);
+      setLink.setAttribute("data-i18n", "set.add");
+      setLink.textContent = LVCK.t("set.add", lang);
       setLink.addEventListener("click", function () { LVCK.openSetSheet(setId); });
       col.appendChild(setLink);
     }
@@ -1417,23 +1403,6 @@
     var f = setFixedCop();
     return f > 0 ? Math.min(base, f) : Math.round(setPct() / 100 * base);
   }
-  // the quick "Agregar el set" link under the buy button: shows the set price
-  // struck → discounted (no "−%"), reactive to currency/lang like the rest
-  function renderBuySetOff(link) {
-    if (!link) return;
-    var lang = LVCK.getLang() || "es";
-    var lead = link.querySelector(".buy-set-lead"); if (lead) lead.textContent = LVCK.t("set.lead", lang);
-    var was = link.querySelector(".buy-set-was");
-    var now = link.querySelector(".buy-set-now");
-    if (!was || !now) return;
-    var partner = partnerProduct();
-    if (!partner) { link.hidden = true; return; }
-    link.hidden = false;
-    var base = activeCop(product) + activeCop(partner);
-    var d = setDiscCop(base);
-    was.textContent = d > 0 ? LVCK.money(base, lang) : "";
-    now.textContent = LVCK.money(base - d, lang);
-  }
   function currentSetId() {
     if (!shopConfig || !product) return null;
     var sets = shopConfig.sets || [];
@@ -1707,7 +1676,6 @@
     refreshShipping();
 
     updateSetModule();
-    renderBuySetOff(document.querySelector(".buy-set-link"));
   }
 
   /* One-shot "this flame is a button" nudge, only the first time anyone opens a

@@ -314,13 +314,12 @@
     border-color: color-mix(in srgb, var(--ink) 34%, transparent);
     background: color-mix(in srgb, var(--ink) 6%, var(--glass));
   }
+  .sel-set-btn { margin-top: 10px; }
   .sel-set-btn .ss-plus { font-size: 14px; line-height: 0; opacity: 0.65; }
-  .sel-set-btn .ss-off {
-    background: #D7332E; color: #FBFBF7;
-    font-family: 'Times New Roman', Times, serif; font-size: 10px; font-weight: 700;
-    letter-spacing: 0.02em; padding: 2px 7px; border-radius: 999px;
-    font-variant-numeric: tabular-nums;
-  }
+  /* set price shown between "Ver" and "Agregar el set" — same type as the garment
+     price, with the struck original beside the discounted set price */
+  .sel-readout .sel-set-price { margin-top: 15px; font-size: 15px; }
+  .sel-readout .sel-set-price .now { color: var(--ink); font-weight: 600; }
   /* a soft red breathing ring to catch the eye without shouting */
   @media (prefers-reduced-motion: no-preference) {
     .sel-set-btn:not([hidden]) { animation: setChipPulse 2.8s var(--ease-loop) infinite; }
@@ -571,7 +570,7 @@
    centred piece or its CTA opens that product's page to pick a size and pay. */
 (function () {
   var section = document.getElementById("shop-selector");
-  var stage, rail, readout, nameEl, priceEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl, flipBtn;
+  var stage, rail, readout, nameEl, priceEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl, setPriceEl, flipBtn;
   var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var audioCtx = null, soundOff = false;
   try { soundOff = localStorage.getItem("ss-sound") === "off"; } catch (e) {}
@@ -591,6 +590,16 @@
     if (!pa || !pb) return 0;
     var base = activeCop(pa) + activeCop(pb);
     return shopSetFixed > 0 ? Math.min(base, shopSetFixed) : Math.round(shopSetPct / 100 * base);
+  }
+  // the undiscounted sum of both set members (jacket + jean), for the struck price
+  function shopSetBaseCop(p) {
+    var sid = setIdFor(p.slug); if (!sid) return 0;
+    var def = shopSets.filter(function (s) { return s.id === sid; })[0]; if (!def) return 0;
+    var m = def.members || [];
+    var pa = products.filter(function (x) { return x.slug === m[0]; })[0];
+    var pb = products.filter(function (x) { return x.slug === m[1]; })[0];
+    if (!pa || !pb) return 0;
+    return activeCop(pa) + activeCop(pb);
   }
   function setIdFor(slug) {
     for (var i = 0; i < shopSets.length; i++) if ((shopSets[i].members || []).indexOf(slug) !== -1) return shopSets[i].id;
@@ -675,13 +684,17 @@
     ctaEl = document.createElement("a"); ctaEl.className = "btn";
     ctaLabel = LVCK.btnLabel(ctaEl);
     ctaLabel.setAttribute("data-i18n", "shop.view");
+    // set price, between "Ver" and "Agregar el set": $409.000 struck → $369.000,
+    // reusing the same .price/.was/.now styling as the garment price above it
+    setPriceEl = document.createElement("div");
+    setPriceEl.className = "price sel-set-price";
+    setPriceEl.hidden = true;
     setEl = document.createElement("button");
     setEl.type = "button";
     setEl.className = "sel-set-btn";
     setEl.hidden = true;
     setEl.innerHTML = '<span class="ss-plus" aria-hidden="true">+</span>' +
-      '<span class="ss-lbl" data-i18n="set.add"></span>' +
-      '<span class="ss-off" hidden></span>';
+      '<span class="ss-lbl" data-i18n="set.add"></span>';
     setEl.addEventListener("click", function () {
       var sid = setIdFor(products[current].slug);
       if (sid && LVCK.openSetSheet) LVCK.openSetSheet(sid);
@@ -689,6 +702,7 @@
     readout.appendChild(nameEl);
     readout.appendChild(priceEl);
     readout.appendChild(ctaEl);
+    readout.appendChild(setPriceEl);
     readout.appendChild(setEl);
     section.appendChild(readout);
 
@@ -840,11 +854,21 @@
       if (setEl) {
         var inSet = !!setIdFor(p.slug);
         setEl.hidden = !inSet;
-        var off = setEl.querySelector(".ss-off");
-        if (off) {
-          var saveCop = inSet && !sold ? shopSetSaveCop(p) : 0;
-          if (saveCop > 0) { off.hidden = false; off.textContent = "−" + LVCK.money(saveCop, lang); }
-          else { off.hidden = true; }
+        if (setPriceEl) {
+          var showSet = inSet && !sold;
+          var base = showSet ? shopSetBaseCop(p) : 0;
+          var save = showSet ? shopSetSaveCop(p) : 0;
+          setPriceEl.hidden = !(showSet && base > 0);
+          if (showSet && base > 0) {
+            if (save > 0) {
+              setPriceEl.innerHTML = '<s class="was"></s><span class="now"></span>';
+              setPriceEl.querySelector(".was").textContent = LVCK.money(base, lang);
+              setPriceEl.querySelector(".now").textContent = LVCK.money(base - save, lang);
+            } else {
+              setPriceEl.innerHTML = '<span class="now"></span>';
+              setPriceEl.querySelector(".now").textContent = LVCK.money(base, lang);
+            }
+          }
         }
       }
       LVCK.applyI18n(readout);
