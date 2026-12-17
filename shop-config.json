@@ -4,6 +4,11 @@
   "_setsComment": "A 'set' is the jacket + jean of one colorway. When both members are in the cart the set is discounted (applied in the cart drawer AND recomputed server-side in api/checkout.js, so what Bold charges matches). setDiscountCOP (a fixed COP off the complete set) takes precedence over setDiscountPct when > 0; both our sets sum to 409.000, so 40.000 off = a 369.000 promo set. Set setDiscountCOP to 0 to fall back to the percentage.",
   "setDiscountCOP": 40000,
   "setDiscountPct": 10,
+  "_setPromoComment": "FLASH SALE: while now < until, EACH garment sells at its priceCOPPromo (jackets 169.000, jeans 149.000; shown struck from priceCOP AND charged by Bold) and a complete set costs setPriceCOP EXACTLY (299.000, struck from the 409.000 full sum), both overriding setDiscountCOP/Pct. After 'until' everything reverts automatically (garments to priceCOP, set to the 369.000). End early by setting setPriceCOP to 0 and removing each priceCOPPromo (or moving 'until' into the past). 'until' is the first instant the promo is OFF — 2026-12-22T00:00:00-05:00 keeps it live through all of Dec 21 Colombia time.",
+  "setPromo": {
+    "setPriceCOP": 299000,
+    "until": "2026-12-22T00:00:00-05:00"
+  },
   "_holidayComment": "Christmas promo: holidayDiscountPct comes off EVERY garment's price (shown AND charged by Bold). While > 0 the set discount is paused so they don't stack. Set to 0 to end the promo.",
   "holidayDiscountPct": 0,
   "sets": [
@@ -27,6 +32,7 @@
       },
       "priceCOP": 220000,
       "priceCOPPost": 340000,
+      "priceCOPPromo": 169000,
       "photos": [
         { "src": "photos/chaqueta-negra-front.png", "alt": { "es": "SS Chaqueta Gris Humo, vista de frente", "en": "SS Smoke Gray Jacket, front view", "pt": "SS Jaqueta Cinza Fumê, vista de frente" } },
         { "src": "photos/chaqueta-negra-back.png", "alt": { "es": "SS Chaqueta Gris Humo, vista de espalda", "en": "SS Smoke Gray Jacket, back view", "pt": "SS Jaqueta Cinza Fumê, vista de costas" } },
@@ -56,6 +62,7 @@
       },
       "priceCOP": 189000,
       "priceCOPPost": 280000,
+      "priceCOPPromo": 149000,
       "photos": [
         { "src": "photos/jean-negro-front.png", "alt": { "es": "SS Jean Gris Humo, vista de frente", "en": "SS Smoke Gray Jean, front view", "pt": "SS Jean Cinza Fumê, vista de frente" } },
         { "src": "photos/jean-negro-back.png", "alt": { "es": "SS Jean Gris Humo, vista de espalda", "en": "SS Smoke Gray Jean, back view", "pt": "SS Jean Cinza Fumê, vista de costas" } },
@@ -85,6 +92,7 @@
       },
       "priceCOP": 220000,
       "priceCOPPost": 340000,
+      "priceCOPPromo": 169000,
       "photos": [
         { "src": "photos/boxi-fit-front.png", "alt": { "es": "SS Chaqueta Hueso, vista de frente", "en": "SS Bone Jacket, front view", "pt": "SS Jaqueta Osso, vista de frente" } },
         { "src": "photos/boxi-fit-back.png", "alt": { "es": "SS Chaqueta Hueso, vista de espalda", "en": "SS Bone Jacket, back view", "pt": "SS Jaqueta Osso, vista de costas" } }
@@ -113,6 +121,7 @@
       },
       "priceCOP": 189000,
       "priceCOPPost": 280000,
+      "priceCOPPromo": 149000,
       "photos": [
         { "src": "photos/jean-lxc-front.png", "alt": { "es": "SS Jean Hueso, vista de frente", "en": "SS Bone Jean, front view", "pt": "SS Jean Osso, vista de frente" } },
         { "src": "photos/jean-lxc-back.png", "alt": { "es": "SS Jean Hueso, vista de espalda", "en": "SS Bone Jean, back view", "pt": "SS Jean Osso, vista de costas" } }

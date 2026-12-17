@@ -131,6 +131,12 @@
       "soon.title": "Próximamente",
       "soon.sub": "Estamos preparando esta sección. Vuelve pronto.",
       "promo.text": "Precio especial por inauguración y Navidad — ¡hasta el 7 de enero!",
+      "promo.flash": "⚡ PROMO RELÁMPAGO · Set Jean + Chaqueta · ¡solo hasta el 21!",
+      "flash.eyebrow": "⚡ Promo relámpago · solo hasta el 21",
+      "flash.title": "Conjunto en Denim",
+      "flash.sub": "Jean + Chaqueta",
+      "flash.deliver": "Recíbelo antes del 24 de diciembre",
+      "flash.cta": "Armar mi set",
       "lang.pick": "Elige tu idioma",
       "cur.title": "Elige tu moneda",
       "cur.search": "Buscar moneda…",
@@ -336,6 +342,12 @@
       "soon.title": "Coming soon",
       "soon.sub": "We're putting this section together. Check back soon.",
       "promo.text": "Special opening & Christmas price — until January 7!",
+      "promo.flash": "⚡ FLASH SALE · Jean + Jacket set · only until the 21st!",
+      "flash.eyebrow": "⚡ Flash sale · only until the 21st",
+      "flash.title": "The Denim Set",
+      "flash.sub": "Jean + Jacket",
+      "flash.deliver": "Get it before December 24",
+      "flash.cta": "Build my set",
       "lang.pick": "Choose your language",
       "cur.title": "Choose your currency",
       "cur.search": "Search currency…",
@@ -541,6 +553,12 @@
       "soon.title": "Em breve",
       "soon.sub": "Estamos preparando esta seção. Volte em breve.",
       "promo.text": "Preço especial de inauguração e Natal — até 7 de janeiro!",
+      "promo.flash": "⚡ PROMOÇÃO RELÂMPAGO · Conjunto Jean + Jaqueta · só até o dia 21!",
+      "flash.eyebrow": "⚡ Promoção relâmpago · só até o dia 21",
+      "flash.title": "Conjunto em Denim",
+      "flash.sub": "Jean + Jaqueta",
+      "flash.deliver": "Receba antes do dia 24 de dezembro",
+      "flash.cta": "Montar meu conjunto",
       "lang.pick": "Escolha seu idioma",
       "cur.title": "Escolha sua moeda",
       "cur.search": "Buscar moeda…",
@@ -1419,7 +1437,9 @@
   function promoFill() {
     var el = document.getElementById(PROMO_ID);
     if (!el) return;
-    var msg = t("promo.text", getLang());
+    // while the flash sale is live the ribbon shows its message; it reverts to the
+    // Christmas copy automatically once the promo window closes
+    var msg = t(setPromoPrice() > 0 ? "promo.flash" : "promo.text", getLang());
     // one group = the message repeated a few times with a diamond separator,
     // so even a wide screen is covered; two identical groups make the loop seamless
     var unit = msg + " ✦ ";
@@ -1521,7 +1541,7 @@
     if (cartCfgP) return cartCfgP;
     cartCfgP = fetch("shop-config.json")
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (c) { cartCfg = c || { products: [] }; setHolidayPct(cartCfg.holidayDiscountPct); return cartCfg; })
+      .then(function (c) { cartCfg = c || { products: [] }; setHolidayPct(cartCfg.holidayDiscountPct); promoFill(); return cartCfg; })
       .catch(function () { cartCfg = { products: [] }; return cartCfg; });
     return cartCfgP;
   }
@@ -1546,7 +1566,8 @@
   function holidayPct() { return holidayPctVal; }
   function sellCop(cop) { return holidayPctVal > 0 ? Math.round(cop * (100 - holidayPctVal) / 100) : cop; }
   function cartBaseCop(p) { return Number((cartCfg && cartCfg.postLaunch) ? p.priceCOPPost : p.priceCOP) || 0; }
-  function cartActiveCop(p) { return sellCop(cartBaseCop(p)); }
+  // selling price per garment: the flash per-item price while live, else holiday/base
+  function cartActiveCop(p) { var ip = itemPromoCop(p); return ip > 0 ? ip : sellCop(cartBaseCop(p)); }
   function cartNameOf(p, lang) { var n = p.name; return (n && typeof n === "object") ? (n[lang] || n.es) : n; }
 
   // Shipping for the selected country — mirrors producto.html's shipCostFor, but
@@ -1583,9 +1604,30 @@
   function setDefs() { return (cartCfg && cartCfg.sets) || []; }
   function setDiscountPct() { return holidayPctVal > 0 ? 0 : (Number(cartCfg && cartCfg.setDiscountPct) || 0); }
   function setFixedCop() { return holidayPctVal > 0 ? 0 : (Number(cartCfg && cartCfg.setDiscountCOP) || 0); }
-  // COP off a complete set: a fixed promo amount when set, else the percentage.
-  // Mirrors api/checkout.js setDiscCop() so the displayed set price == Bold's charge.
+  // True while the flash-sale window is open (and no holiday promo is running).
+  function promoWindowOpen() {
+    if (holidayPctVal > 0) return false;
+    var sp = cartCfg && cartCfg.setPromo;
+    if (!sp) return false;
+    var until = Date.parse(sp.until);
+    return !isNaN(until) && Date.now() < until;
+  }
+  // Flash-sale set price (COP) while the window is open, else 0. During the window
+  // a complete set costs exactly this, overriding the fixed/pct discount.
+  function setPromoPrice() {
+    if (!promoWindowOpen()) return 0;
+    return Number(cartCfg.setPromo.setPriceCOP) || 0;
+  }
+  // Per-garment flash price (COP) while the window is open (e.g. 169.000 / 149.000).
+  function itemPromoCop(p) {
+    if (!promoWindowOpen()) return 0;
+    return Number(p && p.priceCOPPromo) || 0;
+  }
+  // COP off a complete set: the flash promo when live, else a fixed amount, else
+  // the percentage. Mirrors api/checkout.js setDiscCop() so displayed == Bold's charge.
   function setDiscountCop(baseCop) {
+    var promo = setPromoPrice();
+    if (promo > 0) return baseCop > promo ? baseCop - promo : 0;
     var fixed = setFixedCop();
     return fixed > 0 ? Math.min(baseCop, fixed) : Math.round(setDiscountPct() / 100 * baseCop);
   }
@@ -1608,7 +1650,7 @@
     var out = { completeCount: 0, discountCOP: 0, halfSets: [] };
     if (!cartCfg) return out;
     if (holidayPctVal > 0) return out;                 // set discount paused during the holiday promo
-    if (!setFixedCop() && !setDiscountPct()) return out; // no set discount configured
+    if (!setFixedCop() && !setDiscountPct() && !setPromoPrice()) return out; // no set discount configured
     var counts = {};
     cartRead().forEach(function (it) { counts[it.product] = (counts[it.product] || 0) + 1; });
     setDefs().forEach(function (def) {
@@ -2088,12 +2130,17 @@
     var pa = cartProduct(m[0]), pb = cartProduct(m[1]);
     if (!pa || !pb) return null;
     var base = cartBaseCop(pa) + cartBaseCop(pb);
-    var now = cartActiveCop(pa) + cartActiveCop(pb); // per-line holiday price (base when no promo)
     if (holidayPct() > 0) {
+      var now = cartActiveCop(pa) + cartActiveCop(pb);
       return { original: money(base, lang), discounted: money(now, lang), save: money(base - now, lang), hasDiscount: true, holiday: true };
     }
-    var dc = setDiscountCop(now);
-    return { original: money(now, lang), discounted: money(now - dc, lang), save: money(dc, lang), hasDiscount: dc > 0, holiday: false };
+    // flash sale: headline the full retail sum (409.000) struck down to the set price (299.000)
+    var promo = setPromoPrice();
+    if (promo > 0) {
+      return { original: money(base, lang), discounted: money(promo, lang), save: money(base - promo, lang), hasDiscount: true, holiday: false };
+    }
+    var dc = setDiscountCop(base);
+    return { original: money(base, lang), discounted: money(base - dc, lang), save: money(dc, lang), hasDiscount: dc > 0, holiday: false };
   }
 
   // Reusable "add the set" glass sheet (used by shop.html's coverflow "+ Set"):
@@ -2228,6 +2275,7 @@
     initXmasHat();
     initCurrencyControl();
     initCart();
+    loadShopCfg();   // warms the config so the ribbon knows about the flash promo on load
     // fetch live rates, then re-render any prices already on the page
     loadRates(function () {
       updateCurrencyControl();
@@ -2261,7 +2309,7 @@
     cartAdd: cartAdd, cartRemove: cartRemove, cartItems: cartItems,
     cartCount: cartCount, cartClear: cartClear, openCart: openCart, closeCart: closeCart,
     setDefFor: setDefFor, setPartnerSlug: setPartnerSlug, setDiscountPct: setDiscountPct,
-    cartSetSummary: cartSetSummary, openSetSheet: openSetSheet,
+    cartSetSummary: cartSetSummary, openSetSheet: openSetSheet, setPromoPrice: setPromoPrice,
     holidayPct: holidayPct, setHolidayPct: setHolidayPct, sellCop: sellCop
   };
 })(window);

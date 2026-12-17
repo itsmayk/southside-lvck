@@ -824,13 +824,8 @@
 
     var price = el("div", "price");
     price.id = "price";
-    if (LVCK.holidayPct() > 0) {
-      price.innerHTML = '<s class="was">' + LVCK.money(activeCop(product), lang) + '</s> ' +
-        '<span class="now">' + LVCK.money(LVCK.sellCop(activeCop(product)), lang) + '</span>' +
-        '<span class="off-badge">-' + LVCK.holidayPct() + '%</span>';
-    } else {
-      price.textContent = LVCK.money(activeCop(product), lang);
-    }
+    var ph = priceHTML(product, lang);
+    if (ph) price.innerHTML = ph; else price.textContent = LVCK.money(activeCop(product), lang);
     col.appendChild(price);
 
     // reference-price disclaimer, shown only when a non-COP currency is selected
@@ -1397,9 +1392,29 @@
   }
   function setPct() { return LVCK.holidayPct() > 0 ? 0 : (Number(shopConfig && shopConfig.setDiscountPct) || 0); }
   function setFixedCop() { return LVCK.holidayPct() > 0 ? 0 : (Number(shopConfig && shopConfig.setDiscountCOP) || 0); }
-  // COP off a complete set — fixed promo amount when set, else the percentage.
-  // Mirrors shop-common/api so the shown set price == what Bold charges.
+  // flash-sale window state read from THIS page's own config (no async gap)
+  function promoOpen() {
+    if (LVCK.holidayPct() > 0) return false;
+    var sp = shopConfig && shopConfig.setPromo;
+    if (!sp) return false;
+    var u = Date.parse(sp.until);
+    return !isNaN(u) && Date.now() < u;
+  }
+  function setPromoCop() { return promoOpen() ? (Number(shopConfig.setPromo.setPriceCOP) || 0) : 0; }
+  function itemPromoCop(p) { return promoOpen() ? (Number(p && p.priceCOPPromo) || 0) : 0; }
+  // the struck→discounted markup for a single garment (promo or holiday), or null
+  // when there's no discount (caller shows the plain price). Keeps display == charge.
+  function priceHTML(p, lang) {
+    var ip = itemPromoCop(p);
+    if (ip > 0) return '<s class="was">' + LVCK.money(activeCop(p), lang) + '</s> <span class="now">' + LVCK.money(ip, lang) + '</span>';
+    if (LVCK.holidayPct() > 0) return '<s class="was">' + LVCK.money(activeCop(p), lang) + '</s> <span class="now">' + LVCK.money(LVCK.sellCop(activeCop(p)), lang) + '</span><span class="off-badge">-' + LVCK.holidayPct() + '%</span>';
+    return null;
+  }
+  // COP off a complete set — flash promo when live, else fixed amount, else the
+  // percentage. Mirrors shop-common/api so the shown set price == what Bold charges.
   function setDiscCop(base) {
+    var promo = setPromoCop();
+    if (promo > 0) return base > promo ? base - promo : 0;
     var f = setFixedCop();
     return f > 0 ? Math.min(base, f) : Math.round(setPct() / 100 * base);
   }
@@ -1635,13 +1650,8 @@
     if (tag) tag.textContent = product.tagline[lang] || product.tagline.es;
     var price = document.getElementById("price");
     if (price) {
-      if (LVCK.holidayPct() > 0) {
-        price.innerHTML = '<s class="was">' + LVCK.money(activeCop(product), lang) + '</s> ' +
-          '<span class="now">' + LVCK.money(LVCK.sellCop(activeCop(product)), lang) + '</span>' +
-          '<span class="off-badge">-' + LVCK.holidayPct() + '%</span>';
-      } else {
-        price.textContent = LVCK.money(activeCop(product), lang);
-      }
+      var ph = priceHTML(product, lang);
+      if (ph) price.innerHTML = ph; else price.textContent = LVCK.money(activeCop(product), lang);
     }
     var pnote = document.getElementById("price-note");
     if (pnote) {

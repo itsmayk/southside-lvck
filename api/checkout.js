@@ -128,11 +128,28 @@ module.exports = async function handler(req, res) {
     // source of truth, mirrored by the client so Bold charges what the shopper saw.
     const setFixedCOP = HOLIDAY_PCT > 0 ? 0 : (Number(config.setDiscountCOP) || 0);
     const setPct = HOLIDAY_PCT > 0 ? 0 : (Number(config.setDiscountPct) || 0);
-    const setDiscCop = (copSum) => setFixedCOP > 0 ? Math.min(copSum, setFixedCOP) : Math.round(setPct / 100 * copSum);
+    // flash sale: while now < setPromo.until, a complete set costs setPriceCOP
+    // exactly, overriding the fixed/pct discount (and auto-reverting after).
+    let setPromoCOP = 0;
+    if (HOLIDAY_PCT <= 0 && config.setPromo) {
+      const p = Number(config.setPromo.setPriceCOP) || 0;
+      const u = Date.parse(config.setPromo.until);
+      if (p > 0 && !isNaN(u) && Date.now() < u) setPromoCOP = p;
+    }
+    const setDiscCop = (copSum) => {
+      if (setPromoCOP > 0) return copSum > setPromoCOP ? copSum - setPromoCOP : 0;
+      return setFixedCOP > 0 ? Math.min(copSum, setFixedCOP) : Math.round(setPct / 100 * copSum);
+    };
+    // selling price per single garment: the flash per-item price while the window
+    // is open (e.g. 169.000 jacket / 149.000 jean), else the holiday/base price.
+    const sellPrice = (p) => {
+      const ip = setPromoCOP > 0 ? (Number(p.priceCOPPromo) || 0) : 0;
+      return ip > 0 ? ip : sellCop(activeCop(p));
+    };
     const countBySlug = {};
     lines.forEach((l) => { countBySlug[l.product.slug] = (countBySlug[l.product.slug] || 0) + 1; });
     const completeSets = [];
-    if (setPct > 0 || setFixedCOP > 0) {
+    if (setPct > 0 || setFixedCOP > 0 || setPromoCOP > 0) {
       for (const s of (config.sets || [])) {
         const mem = s.members || [];
         if (mem.length < 2) continue;
@@ -149,10 +166,10 @@ module.exports = async function handler(req, res) {
     if (isCO) {
       // Σ product COP (the exact anchor prices) − set discount + one flat shipping
       let productCOP = 0;
-      for (const l of lines) productCOP += sellCop(activeCop(l.product));
+      for (const l of lines) productCOP += sellPrice(l.product);
       let setDiscountCOP = 0;
       for (const cs of completeSets) {
-        setDiscountCOP += cs.k * setDiscCop(activeCop(cs.pA) + activeCop(cs.pB));
+        setDiscountCOP += cs.k * setDiscCop(sellPrice(cs.pA) + sellPrice(cs.pB));
       }
       // shipping: per-department Interrapidísimo rate when set, else the flat
       // default; freeShipping (promo) overrides to 0
@@ -192,9 +209,9 @@ module.exports = async function handler(req, res) {
     const rate = await fx.usdToCop();   // COP per 1 USD
     const round2 = (n) => Math.round(n * 100) / 100;
     let productUSD = 0;
-    for (const l of lines) productUSD += sellCop(activeCop(l.product)) / rate;
+    for (const l of lines) productUSD += sellPrice(l.product) / rate;
     let setDiscountUSD = 0;
-    for (const cs of completeSets) setDiscountUSD += cs.k * setDiscCop(activeCop(cs.pA) + activeCop(cs.pB)) / rate;
+    for (const cs of completeSets) setDiscountUSD += cs.k * setDiscCop(sellPrice(cs.pA) + sellPrice(cs.pB)) / rate;
     productUSD = round2(productUSD); setDiscountUSD = round2(setDiscountUSD);
     const shippingUSD = Number(body.shippingAmount) || 0; // quoted earlier by /api/quote
     const totalUSD = round2(productUSD - setDiscountUSD + shippingUSD);
