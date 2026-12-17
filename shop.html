@@ -283,6 +283,9 @@
     transition: opacity 0.25s var(--ease);
   }
   .sel-readout .price { color: var(--muted); font-family: 'Times New Roman', Times, serif; font-size: 16px; letter-spacing: 0.01em; margin-top: 8px; transition: opacity 0.25s var(--ease); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+  /* small "discount until the 21st" tag above the garment price while the flash sale runs */
+  .sel-readout .price-tag { margin-top: 10px; font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.14em; font-size: 9.5px; font-weight: 600; color: #B03A2E; }
+  .sel-readout .price-tag + .price { margin-top: 3px; }
   .sel-readout.swap .price { opacity: 0; }
   /* the name lands like a fighting-game character reveal on each change */
   .sel-readout .name.slam { animation: nameSlam 0.42s var(--ease); }
@@ -634,7 +637,7 @@
    centred piece or its CTA opens that product's page to pick a size and pay. */
 (function () {
   var section = document.getElementById("shop-selector");
-  var stage, rail, readout, nameEl, priceEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl, setPriceEl, setOrEl, setLeadEl, flipBtn;
+  var stage, rail, readout, nameEl, priceEl, priceTagEl, ctaEl, dotsWrap, ctaLabel, glowEl, centerObj, setEl, setPriceEl, setOrEl, setLeadEl, flipBtn;
   var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var audioCtx = null, soundOff = false;
   try { soundOff = localStorage.getItem("ss-sound") === "off"; } catch (e) {}
@@ -781,6 +784,7 @@
     readout = document.createElement("div");
     readout.className = "sel-readout";
     nameEl = document.createElement("h2"); nameEl.className = "name";
+    priceTagEl = document.createElement("div"); priceTagEl.className = "price-tag"; priceTagEl.setAttribute("data-i18n", "promo.badge"); priceTagEl.hidden = true;
     priceEl = document.createElement("div"); priceEl.className = "price";
     ctaEl = document.createElement("a"); ctaEl.className = "btn";
     ctaLabel = LVCK.btnLabel(ctaEl);
@@ -809,6 +813,7 @@
       if (sid && LVCK.openSetSheet) LVCK.openSetSheet(sid);
     });
     readout.appendChild(nameEl);
+    readout.appendChild(priceTagEl);
     readout.appendChild(priceEl);
     readout.appendChild(ctaEl);
     readout.appendChild(setOrEl);
@@ -949,9 +954,11 @@
       var sold = isSold(p);
       nameEl.textContent = nameOf(p, lang);
       if (animate) { nameEl.classList.remove("slam"); void nameEl.offsetWidth; nameEl.classList.add("slam"); }
+      var onPromo = !sold && shopSetPromo > 0 && (Number(p.priceCOPPromo) || 0) > 0;
+      if (priceTagEl) priceTagEl.hidden = !onPromo;
       if (sold) {
         priceEl.textContent = "";
-      } else if (shopSetPromo > 0 && (Number(p.priceCOPPromo) || 0) > 0) {
+      } else if (onPromo) {
         priceEl.innerHTML = '<s class="was">' + LVCK.money(activeCop(p), lang) + '</s> ' +
           '<span class="now">' + LVCK.money(Number(p.priceCOPPromo), lang) + '</span>';
       } else if (LVCK.holidayPct() > 0) {

@@ -194,6 +194,12 @@
      dropping to x-height), so a price read as mismatched digits. Times New Roman
      has uniform LINING figures (every digit the same height) and is already a
      brand face on the landing; tabular keeps the digit widths even. */
+  /* "discount until the 21st" tag shown above the price during the flash sale */
+  .info .price-tag {
+    margin-top: 16px;
+    font-family: 'Cinzel', serif; text-transform: uppercase;
+    letter-spacing: 0.14em; font-size: 10px; font-weight: 600; color: #B03A2E;
+  }
   .info .price {
     margin-top: 18px;
     font-family: 'Times New Roman', Times, serif;
@@ -202,6 +208,7 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
   }
+  .info .price-tag:not([hidden]) + .price { margin-top: 4px; }
 
   /* shipping line under the price — the cost for the selected country */
   .ship-line-info {
@@ -821,6 +828,13 @@
     var tag = el("div", "tagline", product.tagline[lang] || product.tagline.es);
     tag.id = "tagline";
     col.appendChild(tag);
+
+    var ptag = el("div", "price-tag");
+    ptag.id = "price-tag";
+    ptag.setAttribute("data-i18n", "promo.badge");
+    ptag.textContent = LVCK.t("promo.badge", lang);
+    ptag.hidden = itemPromoCop(product) <= 0;
+    col.appendChild(ptag);
 
     var price = el("div", "price");
     price.id = "price";
@@ -1648,6 +1662,8 @@
 
     var tag = document.getElementById("tagline");
     if (tag) tag.textContent = product.tagline[lang] || product.tagline.es;
+    var ptag = document.getElementById("price-tag");
+    if (ptag) { ptag.textContent = LVCK.t("promo.badge", lang); ptag.hidden = itemPromoCop(product) <= 0; }
     var price = document.getElementById("price");
     if (price) {
       var ph = priceHTML(product, lang);
