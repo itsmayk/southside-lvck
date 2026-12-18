@@ -373,43 +373,6 @@
      A floating glass panel (not a flat full-bleed block) that carries the same
      rounded-glass language as the topbar / modals, with big outlined-tribal
      numerals matching the About chapters. */
-  /* flash-sale band — editorial image + copy, a warm red accent for urgency */
-  .flash {
-    width: min(1180px, calc(100% - clamp(24px, 6vw, 64px)));
-    margin: clamp(56px, 11vh, 120px) auto 0;
-    background: var(--bone-deep);
-    border: 1px solid color-mix(in srgb, #B03A2E 30%, var(--glass-edge));
-    border-radius: clamp(20px, 3vw, 34px);
-    overflow: hidden;
-  }
-  .flash-inner { display: grid; grid-template-columns: 1.05fr 1fr; align-items: stretch; }
-  .flash-media { position: relative; min-height: 340px; background: var(--bone); }
-  .flash-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
-  .flash-copy {
-    padding: clamp(28px, 4.5vw, 54px) clamp(22px, 3.6vw, 48px);
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px;
-  }
-  .flash-eyebrow {
-    font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.14em;
-    font-size: 11px; color: #B03A2E; font-weight: 600; margin: 0;
-  }
-  .flash-title { font-family: 'Cinzel', serif; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.04; margin: 2px 0 0; }
-  .flash-sub { font-family: 'Cinzel', serif; letter-spacing: 0.04em; color: var(--muted); font-size: clamp(14px, 1.6vw, 17px); margin: 0; }
-  .flash-prices {
-    display: flex; align-items: baseline; gap: 12px; margin: 10px 0 2px;
-    font-family: 'Times New Roman', Times, serif; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
-  }
-  .flash-was { color: var(--muted); text-decoration: line-through; opacity: 0.7; font-size: clamp(16px, 1.8vw, 19px); }
-  .flash-now { color: #B03A2E; font-weight: 700; font-size: clamp(30px, 4vw, 46px); }
-  .flash-deliver { font-size: 13px; color: var(--muted); margin: 0; }
-  .flash .flash-cta { margin: 14px 0 0; }
-  @media (max-width: 720px) {
-    .flash-inner { grid-template-columns: 1fr; }
-    .flash-media { min-height: 300px; }
-    .flash-copy { align-items: center; text-align: center; padding-top: clamp(24px, 6vw, 36px); }
-    .flash-prices { justify-content: center; }
-  }
-
   .how {
     width: min(1180px, calc(100% - clamp(24px, 6vw, 64px)));
     margin: clamp(64px, 12vh, 130px) auto 0;
@@ -558,23 +521,6 @@
   </div>
 </main>
 
-<!-- flash-sale band: shown by the selector script only while the set promo is live -->
-<section class="flash" id="flash-sale" hidden aria-label="Promoción relámpago">
-  <div class="flash-inner">
-    <div class="flash-media">
-      <img src="photos/set-gris-humo.jpg" alt="" loading="lazy">
-    </div>
-    <div class="flash-copy">
-      <p class="flash-eyebrow" data-i18n="flash.eyebrow">⚡ Promo relámpago · solo hasta el 21</p>
-      <h2 class="flash-title" data-i18n="flash.title">Conjunto en Denim</h2>
-      <p class="flash-sub" data-i18n="flash.sub">Jean + Chaqueta</p>
-      <p class="flash-prices"><s class="flash-was"></s><span class="flash-now"></span></p>
-      <p class="flash-deliver" data-i18n="flash.deliver">Recíbelo antes del 24</p>
-      <button type="button" class="btn flash-cta"><span class="lbl" data-i18n="flash.cta">Armar mi set</span></button>
-    </div>
-  </div>
-</section>
-
 <section class="how">
   <h2 data-i18n="how.title">Cómo comprar</h2>
   <div class="steps">
@@ -673,33 +619,6 @@
   function setIdFor(slug) {
     for (var i = 0; i < shopSets.length; i++) if ((shopSets[i].members || []).indexOf(slug) !== -1) return shopSets[i].id;
     return null;
-  }
-  // flash-sale band under the coverflow: only while the promo is live; the price
-  // reuses LVCK.money so it follows the visitor's currency, same as everything else
-  function renderFlash() {
-    var band = document.getElementById("flash-sale");
-    if (!band) return;
-    if (shopSetPromo <= 0) { band.hidden = true; return; }
-    var def = shopSets.filter(function (s) { return s.id === "negro"; })[0] || shopSets[0];
-    var m = (def && def.members) || [];
-    var pa = products.filter(function (x) { return x.slug === m[0]; })[0];
-    var pb = products.filter(function (x) { return x.slug === m[1]; })[0];
-    if (!pa || !pb) { band.hidden = true; return; }
-    var lang = LVCK.getLang() || "es";
-    var base = activeCop(pa) + activeCop(pb);
-    var wasEl = band.querySelector(".flash-was");
-    var nowEl = band.querySelector(".flash-now");
-    if (wasEl) wasEl.textContent = LVCK.money(base, lang);
-    if (nowEl) nowEl.textContent = LVCK.money(base - shopSetSaveCop(pa), lang);
-    band.hidden = false;
-    LVCK.applyI18n(band);
-  }
-  function wireFlash() {
-    var cta = document.querySelector("#flash-sale .flash-cta");
-    if (cta && !cta._wired) {
-      cta._wired = true;
-      cta.addEventListener("click", function () { if (LVCK.openSetSheet) LVCK.openSetSheet("negro"); });
-    }
   }
   var stock = null;                 // size-slug -> boolean, null until /api/stock answers
   var items = [];
@@ -896,8 +815,6 @@
     reveal();
     speculateCenter();      // warm up the first garment's product page
     LVCK.applyI18n(section);
-    wireFlash();
-    renderFlash();
   }
 
   // shortest signed distance around the ring, so a slide always takes the near way
@@ -1188,8 +1105,8 @@
       if (!products.length) renderMissing();
     });
 
-  window.addEventListener("lvck:lang", function () { if (products.length) { updateReadout(false); renderFlash(); } });
-  window.addEventListener("lvck:currency", function () { if (products.length) { updateReadout(false); renderFlash(); } });
+  window.addEventListener("lvck:lang", function () { if (products.length) updateReadout(false); });
+  window.addEventListener("lvck:currency", function () { if (products.length) updateReadout(false); });
   LVCK.boot();
 })();
 </script>
